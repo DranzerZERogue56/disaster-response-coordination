@@ -34,3 +34,9 @@ flowchart TD
 **Text version of the diagram:** four things start CI (a push to any branch, a pull request into main, a weekly schedule, and a Dependabot pull request). CI runs two jobs side by side with a read-only token and no secrets. The build job, once for Python 3.11 and once for 3.12, checks out the code, installs hash-pinned packages, then runs secrets-check, lint, test (with the coverage gate), build and smoke in that order. The audit job installs a hash-pinned pip-audit and checks the pinned dependencies against known vulnerabilities. If everything is green the change is ready for the owner to test live and merge to main; if not, it is fixed on the branch and pushed again.
 
 A failing step stops its job and turns the run red. There is no deploy step; submissions and tags are made by hand.
+
+## Added for Milestone 14
+
+- **fresh-install job (in `ci.yml`):** on a fresh Ubuntu runner it clones the commit under test into a new folder, follows the README (`./script/bootstrap`, `./script/start`, `python tools/add_demo_proposal.py`, `python tools/smoke_remote.py`) and writes a timed transcript to the run summary. That transcript is the evidence for "it ran on a machine that is not the author's".
+- **Two new steps in the build job:** a scan of the whole git history for secrets (`python tools/secrets_scan.py --history`) and a check that `THIRD-PARTY-NOTICES.md` and `docs/sbom.cdx.json` are current (`python tools/make_notices.py --check`).
+- **`release.yml`:** runs only when a tag starting with `v` is pushed. It refuses a lightweight tag, runs lint, tests and build, and publishes a GitHub release from a human-written notes file (`docs/release-notes/<tag>.md`; it fails while the notes still carry the draft marker). It is the only job with write permission, and only to create the release.

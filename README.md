@@ -54,6 +54,8 @@ Nothing has to be configured to run the demo: `./script/start` fills in sensible
 | `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT` | no | where the model server is (this machine only), which model (`qwen3:1.7b`), seconds to wait (60) | see `.env.example` |
 | `SWEEP_SECONDS`, `PURGE_CHECK_SECONDS` | no | how often held units are released (1) and old data purged (3600) | set by `./script/start` |
 
+For a real deployment set `APP_ENV=production`: then `DB_PATH`, `SESSION_SIGNER` (at least 32 random characters) and `ALLOWED_HOSTS` are required with no defaults, and the app refuses to start, naming each missing variable, if one is absent. `.env.example` explains every setting. After a deploy, `python tools/smoke_remote.py BASE_URL` checks the running system and exits 1 with one `FAIL` line per problem.
+
 ## 6. Run
 
 ```
@@ -80,7 +82,7 @@ Stop the app with Ctrl+C in the window where `./script/start` runs.
 ./script/test
 ```
 
-Expected on the latest run (2026-11-22): `831 passed`, `Total coverage: 96.19%` and `Required test coverage of 90% reached`, in about 7 minutes (the count grows as tests are added; the earlier recorded capture run showed 820). The command fails if line coverage of `src/` drops below 90%. Other checks CI runs: `./script/lint` prints `All checks passed!`, `./script/secrets-check` prints `secrets check: 0 matches across N tracked files`, `./script/build` prints `build ok`, `./script/smoke` ends with `smoke: all checks passed`. Known failing or skipped tests: none.
+Expected on the latest run (2026-11-29, merged Milestone 14 branch): `918 passed`, `Total coverage: 96.19%` and `Required test coverage of 90% reached`, in about 7 minutes (the count grows as tests are added). The command fails if line coverage of `src/` drops below 90%. Other checks CI runs: `./script/lint` prints `All checks passed!`, `./script/secrets-check` prints `secrets check: 0 matches across N tracked files`, `./script/build` prints `build ok`, `./script/smoke` ends with `smoke: all checks passed`. Known failing or skipped tests: none.
 
 ## 8. Project layout
 
@@ -110,8 +112,8 @@ docs/           specification, architecture, runbook, onboarding, decision recor
 
 ## 10. License
 
-MIT, see `LICENSE`.
+SPDX-License-Identifier: MIT. See `LICENSE`. Third-party licences and the obligations they carry are in `THIRD-PARTY-NOTICES.md`; the machine-readable dependency inventory is `docs/sbom.cdx.json`. Regenerate both with `python tools/make_notices.py` (CI fails if they are stale).
 
 ## 11. Contact and further reading
 
-Open an issue at https://github.com/DranzerZERogue56/disaster-response-coordination. Architecture: `docs/architecture.md` (start with section 0) · Operations: `docs/runbook.md` · Decisions: `docs/adr/README.md` · New here? `docs/onboarding.md` · Defects: `docs/defect-log.md` · Security reviews: `docs/security-review.md` · CI: `docs/ci-pipeline.md` · Test results: `docs/test-results.md` · Clean-machine test: `docs/clean-machine-test.md` · AI usage: `docs/ai-usage.md` · The original project description: `PROJECT.md`; weekly schedule `CALENDAR.md`.
+Open an issue at https://github.com/DranzerZERogue56/disaster-response-coordination. Architecture: `docs/architecture.md` (start with section 0) · Operations: `docs/runbook.md` · Decisions: `docs/adr/README.md` · New here? `docs/onboarding.md` · Defects: `docs/defect-log.md` · Security reviews: `docs/security-review.md` · CI: `docs/ci-pipeline.md` · Test results: `docs/test-results.md` · Clean-machine test: `docs/clean-machine-test.md` · Handoff to a successor: `docs/handoff.md` · Deploying and rolling back: `docs/deployment.md` and the rollback section of `docs/runbook.md` · Cutting a release: `docs/release-checklist.md` · AI usage: `docs/ai-usage.md` · The original project description: `PROJECT.md`; weekly schedule `CALENDAR.md`.
