@@ -42,18 +42,147 @@ def test_the_token_is_limited_to_reading_the_repository(workflow):
     assert re.findall(r"^\s+([\w-]+):\s*(\w+)", top.group(1), re.M) == [("contents", "read")]
 
 
+def jobs_of(body):
+    """Map job name -> the text of that job (a two-space-indented key under `jobs:`)."""
+    section = re.split(r"^jobs:\s*\n", body, maxsplit=1, flags=re.M)[1]
+    parts = re.split(r"^  ([\w-]+):\s*$", section, flags=re.M)
+    return dict(zip(parts[1::2], parts[2::2], strict=True))
+
+
+def write_permission_problems(filename, body):
+    """Every write permission except `contents: write` on the job named `release` in release.yml.
+
+    The top-level block is checked separately (it must be exactly `contents: read`); this looks at job level.
+    """
+    problems = []
+    if re.search(r"^permissions:\s*write-all", body, re.M):
+        problems.append("top level: write-all")
+    for name, job in jobs_of(body).items():
+        for shorthand in re.findall(r"^    permissions:\s*(\S+)\s*$", job, re.M):
+            problems.append(f"{name}: permissions shorthand {shorthand}")
+        block = re.search(r"^    permissions:\s*\n((?:      .*\n?)+)", job, re.M)
+        scopes = re.findall(r"^\s+([\w-]+):\s*(\w+)", block.group(1), re.M) if block else []
+        for scope, level in scopes:
+            if level == "write" and not (filename == "release.yml" and name == "release" and scope == "contents"):
+                problems.append(f"{name}: {scope}: write")
+    return problems
+
+
+@pytest.mark.parametrize("workflow", WORKFLOWS, ids=lambda p: p.name)
+def test_a_write_permission_exists_only_on_the_release_job_of_the_release_workflow(workflow):
+    assert write_permission_problems(workflow.name, text(workflow)) == []
+
+
+RELEASE_SHAPE = """name: R
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hi
+  release:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hi
+"""
+
+
+def test_the_exception_allows_contents_write_on_the_release_job_of_release_yml():
+    assert write_permission_problems("release.yml", RELEASE_SHAPE) == []
+
+
+def test_the_exception_does_not_apply_to_ci_yml():
+    assert write_permission_problems("ci.yml", RELEASE_SHAPE) == ["release: contents: write"]
+
+
+def test_the_exception_does_not_apply_to_another_job_in_release_yml():
+    body = RELEASE_SHAPE.replace("  verify:\n    runs-on", "  verify:\n    permissions:\n      contents: write\n    runs-on")
+    assert write_permission_problems("release.yml", body) == ["verify: contents: write"]
+
+
+def test_the_exception_does_not_cover_other_scopes_on_the_release_job():
+    body = RELEASE_SHAPE.replace("      contents: write\n", "      contents: write\n      packages: write\n")
+    assert write_permission_problems("release.yml", body) == ["release: packages: write"]
+    body = RELEASE_SHAPE.replace("      contents: write\n", "      contents: write\n      id-token: write\n")
+    assert write_permission_problems("release.yml", body) == ["release: id-token: write"]
+
+
+def test_a_permissions_shorthand_on_a_job_is_refused_even_on_the_release_job():
+    body = RELEASE_SHAPE.replace("    permissions:\n      contents: write\n", "    permissions: write-all\n")
+    assert write_permission_problems("release.yml", body) == ["release: permissions shorthand write-all"]
+
+
+def test_a_top_level_write_all_is_refused():
+    assert write_permission_problems("release.yml", "permissions: write-all\n" + RELEASE_SHAPE) == ["top level: write-all"]
+
+
+# --- release.yml: continuous delivery on a tag (docs/release-checklist.md) ---
+RELEASE = ROOT / ".github" / "workflows" / "release.yml"
+
+
+def test_the_release_workflow_runs_only_for_pushed_version_tags():
+    body = text(RELEASE)
+    on = re.search(r"^on:\s*\n((?:[ \t]+.*\n)+)", body, re.M).group(1)
+    assert re.findall(r"^  ([\w_]+):", on, re.M) == ["push"]
+    assert re.findall(r"^\s+-\s*[\"']?(\S+?)[\"']?\s*$", on, re.M) == ["v*"]
+    assert "branches" not in on
+
+
+def test_the_release_workflow_has_a_verify_job_and_a_release_job_that_needs_it():
+    jobs = jobs_of(text(RELEASE))
+    assert list(jobs) == ["verify", "release"]
+    assert re.search(r"^    needs:\s*verify\s*$", jobs["release"], re.M)
+
+
+def test_the_release_workflow_runs_the_same_gates_as_ci_and_requires_hashes():
+    verify = jobs_of(text(RELEASE))["verify"]
+    assert "--require-hashes -r requirements-dev.txt" in verify
+    for gate in ("script/lint", "script/test", "script/build"):
+        assert gate in verify
+
+
+def test_the_release_workflow_refuses_a_tag_that_is_not_annotated():
+    verify = jobs_of(text(RELEASE))["verify"]
+    assert "git cat-file -t" in verify
+    assert '"tag"' in verify
+
+
+def test_every_job_of_every_workflow_has_a_time_limit():
+    for workflow in WORKFLOWS:
+        for name, job in jobs_of(text(workflow)).items():
+            assert re.search(r"^    timeout-minutes:\s*\d+", job, re.M), f"{workflow.name}: job {name} has no time limit"
+
+
+def test_the_release_notes_come_from_a_file_and_are_never_generated():
+    body = text(RELEASE)
+    assert "gh release create" in body
+    assert "--notes-file" in body
+    assert "--generate-notes" not in body
+
+
+def test_the_release_job_refuses_missing_or_draft_notes_and_attaches_archive_and_checksum():
+    release = jobs_of(text(RELEASE))["release"]
+    assert "DRAFT - NOT YET HUMAN-REVIEWED" in release
+    assert "docs/release-notes/" in release
+    assert "git archive" in release and "sha256sum" in release
+
+
+def test_the_tag_name_reaches_the_shell_only_through_an_environment_variable():
+    for name, job in jobs_of(text(RELEASE)).items():
+        uses = re.findall(r"^(.*)\$\{\{\s*github\.ref_name\s*\}\}", job, re.M)
+        assert all(re.fullmatch(r"\s+TAG:\s*", line) for line in uses), name
+
+
 @pytest.mark.defect("DEF-041")
 @pytest.mark.parametrize("workflow", WORKFLOWS, ids=lambda p: p.name)
 def test_checkout_does_not_leave_the_token_in_the_git_config(workflow):
     body = text(workflow)
     for block in re.split(r"(?=^\s*-\s*uses:\s*actions/checkout)", body, flags=re.M)[1:]:
         assert re.search(r"persist-credentials:\s*false", block.split("\n      - ")[0])
-
-
-@pytest.mark.defect("DEF-041")
-@pytest.mark.parametrize("workflow", WORKFLOWS, ids=lambda p: p.name)
-def test_every_job_has_a_time_limit(workflow):
-    assert "timeout-minutes:" in text(workflow)
 
 
 @pytest.mark.parametrize("workflow", WORKFLOWS, ids=lambda p: p.name)
