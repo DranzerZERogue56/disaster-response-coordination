@@ -157,3 +157,39 @@ Each entry comes from `docs/defect-log.md`. Commands marked UNVERIFIED have not 
 ## 8. Last verified
 
 Sections 2 (start), 3 (healthy output), 4 (enrol, seed, add a proposal, setup) and the numbers in section 5 were recorded by running `tools/m13_capture.py` on 2026-11-22 in a fresh clone on Windows 11 (Windows 11 Home, the author's machine; run by the assistant at the author's request). The failure entries are traced to the defect log but their fixes were not executed for this runbook. Not yet verified by a second person: see the status line at the top.
+
+## 9. Rollback
+
+Use this when a newer tag misbehaves and you need to put an older tag back. Nothing in this section has been rehearsed yet (see the rehearsal record at the end), so every step is **UNVERIFIED** as a whole, although each command is one the repository already uses elsewhere.
+
+**Before you start:** the example below moves from `v1.0.0` to `v0.9.0-rc.2`, the tag before it. `git tag` lists the others. Run everything from Git Bash in the repository folder.
+
+1. Record where you are: `git describe --tags`. Write the answer down; it is the tag you will return to.
+2. Stop the app: press Ctrl+C in the window running `./script/start`. Confirm nothing answers: `curl http://127.0.0.1:8080/healthz` must fail to connect.
+3. Back up the database while the app is stopped: `cp data/dev.sqlite data/dev.sqlite.before-rollback` (use your own `DB_PATH` if you set one). Do not skip this: step 8 depends on it.
+4. Check the working tree is clean: `git status` must list no changed tracked files. Stash or commit your changes first if it does.
+5. Move to the older tag: `git checkout v0.9.0-rc.2`. Git prints a detached HEAD note; that is normal. Confirm with `git describe --tags`.
+6. Re-run setup: `./script/setup`. It reinstalls the older pinned packages and runs the migration runner, which skips every migration already recorded and prints `migrate.py: 0 migration(s) applied, database at data/dev.sqlite` when nothing is new.
+7. Start the app: `./script/start`, then in a second window `curl http://127.0.0.1:8080/healthz`, which must print `{"status":"ok"}`.
+8. If the older code cannot read the newer database (a start-up error, HTTP 500 from `/healthz`, or accounts that cannot sign in), stop the app and put a database in place that the older code understands: either restore the copy from step 3 if it predates the problem, or delete the database and re-create it (`./script/seed --reset` **deletes the database file**; then `python tools/enrol_dispatcher.py demo-dispatcher dispatcher`). Then repeat step 7.
+9. To roll forward again later, stop the app, run `git checkout v1.0.0`, `./script/setup`, `./script/start`, and check `/healthz`.
+
+### The migration question: can the database go back?
+
+**There are no down-migrations.** `tools/migrate.py` states it in its header ("Forward-only: there is no 'down' migration"). It reads `migrations/NNNN-*.sql` in number order, skips any version already recorded in the `schema_migrations` table, and applies the rest, each inside one transaction. Rolling the code back therefore never rolls the database back: the newer tables, columns and triggers stay in the file.
+
+What that means for the tags that exist, read from the repository and checked with `git diff --stat v0.9.0-rc.2 HEAD -- migrations`, which printed nothing: **the migration files at the `HW-submissions` head are identical to those in `v0.9.0-rc.2`** (0001 to 0009). A rollback between those two needs no schema change. Whether `v1.0.0` adds a migration is for the release workstream to state: if it does, and you roll back to an older tag, the older code runs against a schema with extra columns or triggers. Columns added with `ALTER TABLE ... ADD COLUMN` (migrations 0004 and 0009) are harmless to code that does not select them, but a new trigger could still reject an insert the older code makes. That was not tested.
+
+**A data hazard that is not a schema problem:** passwords are upgraded from scrypt to Argon2id the next time their owner signs in (`src/auth/passwords.py`, DEF-040). The code at `v0.9.0-rc.2` stores and checks scrypt hashes only. An account that signed in on newer code therefore cannot sign in on `v0.9.0-rc.2`. Fix: restore a database copy from before the upgrade, or re-enrol the account with `python tools/enrol_dispatcher.py <username> dispatcher`, which prints a new one-time password and phone key.
+
+**Data loss to expect:** anything written after the backup in step 3 is lost if you restore it, and incident data is purged after 24 hours anyway (NFR-PRIV-01).
+
+### Rehearsal record
+
+A rollback is not trusted until someone has timed it. Fill one row per rehearsal, from a real run only.
+
+| Date | Tag moved from | Tag moved to | Elapsed wall-clock time | Outcome |
+|---|---|---|---|---|
+| NOT YET REHEARSED | NOT YET REHEARSED | NOT YET REHEARSED | NOT YET REHEARSED | NOT YET REHEARSED |
+
+Partial dry run, not a rehearsal: on 2026-11-29 the assistant followed steps 3, 5, 6 and 7 in a throwaway fresh clone (database copied, `git checkout v0.9.0-rc.2`, `./script/setup`, `./script/start`). `./script/setup` printed `migrate.py: 0 migration(s) applied, database at data/dev.sqlite` and `setup complete`, and `curl http://127.0.0.1:8080/healthz` answered `{"status":"ok"}` with HTTP 200. Starting point was `v0.9.0-rc.2-40-ga27684d` (not a v1.0.0 tag, which did not exist yet). Steps 1, 2, 4, 8 and 9 and the password hazard were not run, and the run was not timed by a person, so the table above stays unfilled. Note that `git status` in a fresh clone lists `data/` as untracked after setup; step 4 means changed tracked files only.
