@@ -1,20 +1,45 @@
 #!/usr/bin/env bash
-# One-command bootstrap for a fresh clone. Success looks like:
-# "setup complete" printed last, with no errors above it, and
-# data/dev.sqlite created with every migration applied.
+# THE setup path for a fresh clone (./script/bootstrap calls this, then seeds and creates a dispatcher account).
+# It checks prerequisites first and stops with a plain message naming what to install. It is safe to run twice:
+# the virtual environment is reused, packages are reinstalled only if missing or different, migrations apply once.
+# Success looks like: "setup complete" printed last, with no errors above it, data/dev.sqlite created with every
+# migration applied, and the next command named for you.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-python3 -m venv .venv
+fail() { echo "setup stopped: $1" >&2; echo "  fix: $2" >&2; exit 1; }
+
+# --- prerequisites -------------------------------------------------------------------------------------------
+command -v git >/dev/null 2>&1 || fail "git was not found on PATH" "install Git (https://git-scm.com/downloads), open a new terminal, run ./script/setup again"
+
+BASE_PY=""
+for candidate in python3 python; do
+  if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' >/dev/null 2>&1; then
+    BASE_PY="$candidate"; break
+  fi
+done
+[ -n "$BASE_PY" ] || fail "no Python 3.11 or newer was found (looked for python3 and python)" \
+  "install Python 3.11 or newer from https://www.python.org/downloads/ (tick 'Add to PATH' on Windows), open a new terminal, run ./script/setup again"
+
+"$BASE_PY" -c 'import venv, ensurepip' >/dev/null 2>&1 || fail "$BASE_PY cannot create virtual environments (the venv/ensurepip module is missing)" \
+  "on Debian or Ubuntu run: sudo apt install python3-venv   (other systems: reinstall Python with its venv/pip component)"
+
+# --- environment and packages ---------------------------------------------------------------------------------
+echo "using $("$BASE_PY" --version) from $(command -v "$BASE_PY")"
+"$BASE_PY" -m venv .venv || fail "creating .venv failed" "delete the .venv folder and run ./script/setup again"
 if [ -f .venv/bin/python ]; then PY=.venv/bin/python; else PY=.venv/Scripts/python.exe; fi
 
 # pip itself is pinned, and every package is installed only if its hash matches requirements-dev.txt (a superset of the
 # runtime requirements.txt: it adds pytest, coverage, hypothesis and ruff). Both files are generated from the .in files.
-"$PY" -m pip install "pip==26.2.2" -q
-"$PY" -m pip install --require-hashes -r requirements-dev.txt -q
+echo "installing pinned packages (needs internet the first time; about a minute)"
+"$PY" -m pip install "pip==26.2.2" -q || fail "could not install the pinned pip" "check your internet connection and run ./script/setup again"
+"$PY" -m pip install --require-hashes -r requirements-dev.txt -q || fail "package install failed (network, or a package hash did not match requirements-dev.txt)" \
+  "check your internet connection and run ./script/setup again; do not edit the hashes by hand"
 
 mkdir -p data
 DB_PATH="${DB_PATH:-data/dev.sqlite}"
 "$PY" tools/migrate.py "$DB_PATH"
 
 echo "setup complete"
+echo "Next: run ./script/start, then open http://127.0.0.1:8080/healthz - it should answer {\"status\":\"ok\"}."
+echo "(For demo data and a dispatcher account instead, run ./script/bootstrap.)"
