@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false  # the token is not left in .git/config for later steps to read
+          fetch-depth: 0              # the whole history, so the secret scan below can read every past commit
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
@@ -38,6 +39,12 @@ jobs:
 
       - name: Secrets check
         run: script/secrets-check
+
+      - name: Secret scan of the whole git history
+        run: python tools/secrets_scan.py --history
+
+      - name: Third-party notices are current
+        run: python tools/make_notices.py --check
 
       - name: Lint
         run: script/lint
@@ -75,3 +82,78 @@ jobs:
 
       - name: Audit pinned dependencies
         run: python -m pip_audit --require-hashes --disable-pip -r requirements-dev.txt
+
+  # Proof that the documented path works on a machine that is not the author's (M14, docs/deployment.md).
+  # No cache, no checkout of the workspace: the job makes its own fresh clone of the commit under test in the runner's
+  # temp directory and then does only what README.md says. The transcript is real captured output (credentials removed),
+  # printed to the log and written to the job summary.
+  fresh-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Fresh clone, bootstrap, start, smoke test
+        shell: bash
+        run: |
+          set -u
+          LOG="$RUNNER_TEMP/transcript.md"
+          APP_PID=""
+          : > "$LOG"
+
+          say() { printf '%s\n' "$*" | tee -a "$LOG"; }
+
+          # Never let a one-time password or phone setup key reach a log or the summary.
+          redact() { sed -E 's/(Password|setup key|otpauth|Or open this link).*/\1 ... [removed from the transcript]/I'; }
+
+          # step "label" command...  prints the command, its real output, its exit code and elapsed seconds.
+          step() {
+            local label="$1"; shift
+            say ""; say "### $label"; say '```text'
+            local start; start=$(date +%s)
+            "$@" 2>&1 | redact | tee -a "$LOG"
+            local rc=${PIPESTATUS[0]}
+            local end; end=$(date +%s)
+            say "[exit code $rc, elapsed $((end - start)) s]"; say '```'
+            return "$rc"
+          }
+
+          finish() {
+            if [ -n "$APP_PID" ]; then kill "$APP_PID" 2>/dev/null; pkill -f "flask --app src.web_ui.app" 2>/dev/null; fi
+            say ""; say "App stopped. Transcript finished $(date -u '+%Y-%m-%d %H:%M:%S') UTC."
+            cat "$LOG" >> "$GITHUB_STEP_SUMMARY"
+          }
+          trap finish EXIT
+
+          say "# Fresh-install transcript"
+          say "- Run date: $(date -u '+%Y-%m-%d %H:%M:%S') UTC"
+          say "- Machine: $(uname -sr), $(. /etc/os-release && echo "$PRETTY_NAME"), runner $RUNNER_OS/$RUNNER_ARCH (a new virtual machine; not the author's)"
+          say "- Commit under test: $SHA"
+          say "- Python: $(python3 --version 2>&1)"
+
+          FRESH="$RUNNER_TEMP/fresh-clone"
+          step "git clone https://github.com/$REPO into a new empty directory" git clone --quiet "https://github.com/$REPO" "$FRESH" || exit 1
+          cd "$FRESH"
+          step "git checkout $SHA" git checkout --quiet "$SHA" || exit 1
+          step "git log -1 --format=%H" git log -1 --format=%H || exit 1
+
+          T0=$(date +%s)
+          step "./script/bootstrap" ./script/bootstrap || exit 1
+          T1=$(date +%s)
+          say ""; say "Bootstrap took $((T1 - T0)) seconds (started $T0, ended $T1, seconds since 1970)."
+
+          say ""; say "### ./script/start (in the background), then wait for /healthz"; say '```text'
+          nohup ./script/start > "$RUNNER_TEMP/app.log" 2>&1 &
+          APP_PID=$!
+          UP=""
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/healthz > "$RUNNER_TEMP/health.txt" 2>/dev/null; then UP=yes; break; fi
+            sleep 1
+          done
+          if [ -z "$UP" ]; then say "the app did not answer on /healthz within 60 s; its log follows"; tail -n 40 "$RUNNER_TEMP/app.log" | tee -a "$LOG"; say '```'; exit 1; fi
+          say "GET /healthz after $i s -> $(cat "$RUNNER_TEMP/health.txt")"; say '```'
+
+          step "python tools/add_demo_proposal.py" .venv/bin/python tools/add_demo_proposal.py || exit 1
+          step "python tools/smoke_remote.py http://127.0.0.1:8080 --check-host" .venv/bin/python tools/smoke_remote.py http://127.0.0.1:8080 --check-host || exit 1
+          say ""; say "All steps passed."
