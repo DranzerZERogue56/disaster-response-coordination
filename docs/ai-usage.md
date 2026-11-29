@@ -436,6 +436,17 @@ Format: `Checked N of M claims in the verification log; N-x held up as stated. T
 
 ---
 
+**Date:** 2026-11-29
+**Zone:** Amber until I have read and run what was drafted; I will set the final zone myself
+**Tool:** Claude Code (Claude Sonnet 5.5), which orchestrated several worker agents of the same model, each given a separate set of files, to draft the Milestone 14 workstreams (the config contract, the one setup path, release notes and licence files, and the handoff, deployment, rollback, backlog and bus-factor documents)
+**What I asked for:** Drafts of the Milestone 14 deliverables for the deployable release v1.0.0 and the handoff package, written from facts in this repository, with every command and output either copied from a recorded run or marked UNVERIFIED. The documents drafted by the worker responsible for them are `docs/handoff.md`, `docs/deployment.md`, a Rollback section appended to `docs/runbook.md`, `docs/backlog-issues.md` (five drafts; nothing created on GitHub) and this entry.
+**What I accepted:** `[ TO BE COMPLETED BY ME after I read the drafts: which parts I am keeping as written ]`
+**What I changed:** `[ TO BE COMPLETED BY ME: what I rewrote or removed, and what I found wrong ]`
+**What I verified:** `[ TO BE COMPLETED BY ME: the commands I ran myself and what I saw ]`. What the drafting worker itself ran, so I know what was and was not executed: `python tools/secrets_scan.py` (0 matches across 337 tracked files), `python tools/check_docs.py` (0 problems), and a partial rollback dry run in a throwaway fresh clone (setup, checkout of `v0.9.0-rc.2`, setup again, start, `/healthz` answered `{"status":"ok"}`). It did not run the deployment steps from a v1.0.0 tag (the tag did not exist), a hosted deployment, the password-hash rollback hazard, or the week-one ramp. Nothing in the rollback rehearsal table or the proof-of-reproduction table was filled, on purpose.
+**Why:** The assignment allows an assistant to draft documents but forbids committing anything AI-generated that has not been executed end to end, and forbids the assistant being the source of a command, output or number. The licence defence, the hosting decision, the owner and cost facts and the handoff date are marked for me to write or confirm. Honest limit: until I fill the three bracketed fields above, this entry records only what the assistant did, not what I checked.
+
+---
+
 ## Successor guide: the AI dependencies of this project
 
 For whoever maintains this after the author. Facts are from `src/classify_propose/`, `.env.example` and the defect log.
