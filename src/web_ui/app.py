@@ -17,6 +17,7 @@ from flask import Flask, jsonify, render_template, request
 
 from src.classify_propose.chain import build_chain
 from src.classify_propose.service import ClassifyError, classify_and_propose
+from src.config import validate as validate_config
 from src.db import connect, ensure_scenario_run
 from src.decide_proposal.service import (
     DecideError,
@@ -229,6 +230,7 @@ SECURITY_HEADERS = {
 
 
 def create_app():
+    validate_config()  # fail at startup, naming each missing setting, before anything else is built
     app = Flask(__name__, template_folder=str(TEMPLATE_DIR))
     # DEF-036: only localhost and 127.0.0.1 are served (the app binds 127.0.0.1 only; Werkzeug cannot match IPv6 literals).
     # DNS rebinding sends a foreign Host name to 127.0.0.1.
