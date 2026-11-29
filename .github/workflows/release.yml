@@ -27,7 +27,13 @@ jobs:
       - name: The tag must be an annotated tag
         env:
           TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # actions/checkout fetches a tag push as +<sha>:refs/tags/<tag>, which replaces an annotated tag with a plain ref to
+          # the commit (actions/checkout#290). Fetch the real tag object again, or this check fails for a correct tag.
+          # The token is passed for this one command only, so it is never written to .git/config.
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=Authorization: basic $auth" fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
           kind="$(git cat-file -t "refs/tags/$TAG")"
           if [ "$kind" != "tag" ]; then
             echo "::error::$TAG is a lightweight tag (git says: $kind). Delete it and create it with: git tag -a $TAG -m \"...\""

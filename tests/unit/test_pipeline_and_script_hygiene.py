@@ -151,6 +151,15 @@ def test_the_release_workflow_refuses_a_tag_that_is_not_annotated():
     assert '"tag"' in verify
 
 
+def test_the_release_workflow_refetches_the_real_tag_object_before_checking_its_type():
+    # actions/checkout on a tag push fetches +<sha>:refs/tags/<tag>, which turns an annotated tag into a ref to the commit
+    # (actions/checkout#290), so the type check would say "commit". The real tag object must be fetched first.
+    verify = jobs_of(text(RELEASE))["verify"]
+    fetch = verify.find(' fetch --force origin')
+    assert fetch != -1 and 'refs/tags/$TAG:refs/tags/$TAG' in verify
+    assert fetch < verify.find("$(git cat-file -t")
+
+
 def test_every_job_of_every_workflow_has_a_time_limit():
     for workflow in WORKFLOWS:
         for name, job in jobs_of(text(workflow)).items():
