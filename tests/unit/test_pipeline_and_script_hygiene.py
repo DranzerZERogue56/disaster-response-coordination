@@ -87,3 +87,14 @@ def test_shell_variables_that_hold_paths_are_quoted(script):
 @pytest.mark.parametrize("script", SCRIPTS + [ROOT / "script" / "common.sh"], ids=lambda p: p.name)
 def test_every_script_parses(script):
     assert subprocess.run(["bash", "-n", str(script)], capture_output=True, check=False).returncode == 0  # noqa: S607
+
+
+def test_fresh_install_job_clones_a_commit_that_a_plain_clone_can_fetch():
+    # On pull_request, github.sha is a synthetic merge commit that a plain clone never fetches; the PR head is
+    # reachable (from the head repository for a fork).
+    job = text(ROOT / ".github" / "workflows" / "ci.yml").split("  fresh-install:", 1)[1]
+    env = job.split("steps:", 1)[0]
+    assert re.search(r"SHA:\s*\$\{\{\s*github\.event\.pull_request\.head\.sha\s*\|\|\s*github\.sha\s*\}\}", env)
+    assert re.search(
+        r"REPO:\s*\$\{\{\s*github\.event\.pull_request\.head\.repo\.full_name\s*\|\|\s*github\.repository\s*\}\}", env
+    )

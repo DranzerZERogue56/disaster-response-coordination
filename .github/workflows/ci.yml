@@ -91,8 +91,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      REPO: ${{ github.repository }}
-      SHA: ${{ github.sha }}
+      REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Fresh clone, bootstrap, start, smoke test
         shell: bash
