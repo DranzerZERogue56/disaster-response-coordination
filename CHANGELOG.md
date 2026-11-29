@@ -39,6 +39,41 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). Ids in p
 
 History before this file's first release section: tag `milestone-3` (2026-09-13), tag `v0.1.0-skeleton` (2026-10-25, the walking skeleton), tag `iteration-1` (2026-11-01, Milestone 10: classify and propose, unit registry, decide proposal, notify responder, intake, override, web UI; migrations 0001 to 0003; CR-001, CR-002; defects DEF-001 to DEF-007 were found and fixed inside that tag). Everything below is after `iteration-1`.
 
+## [1.0.0] - UNRELEASED
+
+Date to be set when the tag `v1.0.0` exists (a person sets it; this entry is a draft until then). Everything after `0.9.0-rc.2` is in this release; the same changes, in more detail, are in the `[Unreleased]` section below, and rc.1 and rc.2 sections stay as they were. Numbers come from `docs/test-results.md` (last full run recorded there: commit `ee22259`, 815 passed, line coverage 96.19%, verified Must requirements 29 of 31, regression proof 41 of 41); the 1.0.0 run is to be recorded at release time.
+
+### Added
+- Release workflow: pushing a tag that starts with `v` re-runs lint, tests and build, refuses a lightweight tag, refuses missing or draft release notes, and publishes a GitHub release with a source archive and its SHA-256 checksum (`.github/workflows/release.yml`, `docs/release-checklist.md`; hygiene tests guard that only the release job holds `contents: write`).
+- Documentation check in CI (`tools/check_docs.py`): paths and commands that documents mention must exist; headings, link text and alt text are checked; an accessibility pass over the documents (`docs/accessibility-pass.md`).
+- `script/bootstrap`, a demo GIF of sign-in and approve (`docs/demo/signin-and-approve.gif`, `tools/make_demo_gif.py`), `tools/add_demo_proposal.py` (something to approve on a fresh install), `tools/m13_capture.py` (runs the README commands in a fresh clone and records the output).
+- Runbook (`docs/runbook.md`), onboarding guide (`docs/onboarding.md`), ADR index, ADR 0008 (two-factor sign-in) and the clean-machine test record (`docs/clean-machine-test.md`) (NFR-MNT-01).
+- CI dependency-audit job (`pip-audit`, hash-pinned tool set) on every push and weekly (backlog B-12); Dependabot for actions and packages (DEF-041).
+
+### Changed
+- Sign-in is on by default in `script/start` (`AUTH_ENFORCED=1`): two-factor sign-in with Argon2id password hashes; old scrypt hashes upgrade at the next sign-in (FR-AUTH-01, DEF-040, ADR 0008).
+- Dependencies are split into runtime and developer files, hash-pinned and installed with `--require-hashes`; pip and both GitHub Actions are pinned (DEF-041).
+- Real-model answers need a confidence of at least 85 before automatic dispatch (FR-AGENT-03, NFR-SEC-02, DEF-029).
+- Ruff runs the security (`S`) and bugbear (`B`) rules on `src`, `tests` and `tools`.
+- Database direction recorded as MongoDB (ADR 0010, draft, supersedes ADR 0009); no code changed for it.
+
+### Fixed
+- Anyone who could reach the server could approve or override as a stand-in dispatcher (FR-AUTH-01-AC2, DEF-018, S2).
+- A real model could dispatch with no human review at confidence 75 (FR-AGENT-03, NFR-SEC-02, DEF-029); the 24-hour purge never ran by itself (NFR-PRIV-01, DEF-030); no browser security headers (NFR-SEC-01, DEF-031).
+- Crashes and abuse on routes: deeply nested JSON and lone surrogate characters answered HTTP 500 (NFR-REL-01, DEF-033, DEF-034); the thinking-block stripper took quadratic time (DEF-035); any Host name was served (DEF-036); no Cache-Control on signed-in pages (DEF-037); no request size limit (DEF-038); the console rendered every waiting proposal (DEF-039).
+- CI token had default write rights, kept the checkout credential and had no time limit (DEF-041).
+- Every fixed defect above names a regression test that fails on the commit before the fix (`docs/regression-proof.md`).
+
+### Known issues in 1.0.0
+- DEF-017 (S3, Open) - the software only writes a notification row; there is no real notification channel (FR-ALERT-01 is met only as "recorded within 10 seconds"). Workaround: the dispatcher notifies the responder outside the software. Planned: backlog B-04.
+- DEF-019 (S4, Will not fix) - a 100,000-character location is accepted and stored (FR-INTAKE-02 is silent on length). It is stored safely; nothing crashes.
+- DEF-020 (S4, Open) - a report stamped in the year 2099 is accepted and sorts last. Workaround: read the report time on the page. Planned: backlog B-08.
+- DEF-032 (S3, Open) - with the sign-in on, field reports, the scenario tool and node heartbeats over HTTP are refused (FR-INTAKE-01, FR-SIM-01, FR-DEGRADE-01). Workaround: run with `AUTH_ENFORCED=0` for those. Planned: a service key, backlog B-07.
+- No HTTPS: the app and the model connection use plain HTTP on the local machine (CR-013 DEFER, NFR-SEC-01 transport, backlog B-11).
+- FR-INFER-02 and NFR-PERF-01 are not verified: both name a 24 GB GPU (RTX 3090 or 4090) and a real model, which were not available; a measurement on the fake model exists (`docs/measurements.md`) and is not claimed as verification (CR-014 REJECT of the target-hardware work, backlog B-10).
+- The database is still SQLite. The MongoDB move is decided but not built (ADR 0010, backlog B-17), so the app is single-machine.
+- Decisions CR-011, CR-012, CR-013 and CR-014 are drafts that Ben has not rewritten and confirmed.
+
 ## [Unreleased]
 
 ### Security (Python audit, 2026-11-18)
