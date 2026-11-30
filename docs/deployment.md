@@ -44,7 +44,7 @@ To move to a different tag later, stop the app and see `docs/runbook.md` section
 
 1. Liveness: in a second window, `curl http://127.0.0.1:8080/healthz` must print `{"status":"ok"}` (recorded, HTTP 200). HTTP 500 means the database cannot be opened: `docs/runbook.md` section 6, F-08.
 2. A signed-out page must be refused: `GET /dispatcher` answers HTTP 401 (recorded). That is correct, not a fault.
-3. Post-deploy smoke test against a running URL: `python tools/smoke_remote.py http://127.0.0.1:8080`. That tool is added by another workstream of this milestone and may not exist in your checkout; if the file is missing, use steps 1 and 2 and the repository's own `./script/smoke`, which ends with `smoke: all checks passed` (recorded). **UNVERIFIED** until the tool is integrated and run.
+3. Post-deploy smoke test against a running URL: `python tools/smoke_remote.py BASE_URL` (add `--check-host` for a local URL). It exits 1 with one `FAIL` line per problem. Recorded output against a local deployment in a bare container and in CI: `PASS all smoke checks against http://127.0.0.1:8080`. Against a hosted URL it is **UNVERIFIED** until the author runs it there. The repository's own `./script/smoke` is a different, local check and ends with `smoke: all checks passed` (recorded).
 4. End to end: `./script/demo-proposal`, sign in at `http://127.0.0.1:8080/login`, and approve the proposal on `/dispatcher` within 4 minutes.
 
 ## 4. Where logs live
@@ -58,6 +58,33 @@ There is no log shipping, rotation or retention. **UNVERIFIED** for any hosted s
 ## 5. Hosting options
 
 A free host is being attempted by the author on the night of 2026-11-29. This section will be completed from what he actually does: the host chosen, the commands run, what worked, what broke and how long it took. Until then it holds no claims about any hosting service, and nothing below should be read as a verified procedure.
+
+### Prepared steps for the attempt (PythonAnywhere free account) — researched, NOT yet run
+
+Source: vendor pages read on 2026-11-29 (`help.pythonanywhere.com/pages/FreeAccountsFeatures/`, `pythonanywhere.com/pricing/`, `blog.pythonanywhere.com/221/`), all undated pages. Facts the research could **not** confirm: whether signup needs a card, whether Python 3.11 is offered (the vendor's Flask page uses 3.13), whether the host forwards `X-Forwarded-Proto`. Facts it did find: a 512 MiB private home directory (so the SQLite file survives restarts), free HTTPS, one web app at `<username>.pythonanywhere.com`, and that a free app expires after 1 month unless you click Extend. Render (no persistent disk), Fly.io (card on file) and Hugging Face Docker Spaces (paid plan) were ruled out from their own pages.
+
+1. Sign up for a Beginner account. If it asks for a card, stop and use the written constraint in section 6.
+2. In a Bash console: `git clone https://github.com/DranzerZERogue56/disaster-response-coordination.git app`, `cd app`, `git checkout v1.0.0` (the tag, once it exists).
+3. Create a virtual environment with Python 3.11 (3.12 if 3.11 is not offered: say so in the transcript) and run `pip install --require-hashes -r requirements.txt` inside it.
+4. Web tab: Add a new web app, Manual configuration, the same Python version, the virtual environment, source directory `/home/<user>/app`.
+5. In the WSGI file the Web tab links to, set the production settings **before** the app is created, then expose it:
+   ```python
+   import os, sys
+   sys.path.insert(0, "/home/<user>/app")
+   os.environ["APP_ENV"] = "production"
+   os.environ["DB_PATH"] = "/home/<user>/data/app.sqlite"
+   os.environ["SESSION_SIGNER"] = "<48 random characters, never committed>"
+   os.environ["ALLOWED_HOSTS"] = "<user>.pythonanywhere.com"
+   from src.web_ui.app import create_app
+   application = create_app()
+   ```
+   Generate the signer value with `python -c "import secrets;print(secrets.token_urlsafe(48))"`. Do not paste it into any file in the repository.
+6. `mkdir ~/data`, then create the database and a first account from the console with the same environment variables set: `DB_PATH=/home/<user>/data/app.sqlite python tools/migrate.py /home/<user>/data/app.sqlite`, then `./script/enrol` with that `DB_PATH` (type the phone key into an authenticator app).
+7. Press Reload on the Web tab and open `https://<user>.pythonanywhere.com/login`. Sign in with the password and the phone code.
+8. Verify: `python tools/smoke_remote.py https://<user>.pythonanywhere.com` must print `PASS all smoke checks`.
+9. Press Extend on the Web tab (the app expires in one month otherwise).
+
+What production mode already does for a hosted deployment: the app refuses to start unless `DB_PATH`, `SESSION_SIGNER` and `ALLOWED_HOSTS` are set, it refuses `AUTH_ENFORCED=0`, and the session cookie is always `Secure` (DEF-042) even though TLS ends at the host's proxy. Unknown: whether the host passes the original `Host` header unchanged (the app rejects any Host name not in `ALLOWED_HOSTS`); if every request answers HTTP 400, that is the first thing to check.
 
 Questions this section must answer once the attempt is done, so the record is not left vague:
 

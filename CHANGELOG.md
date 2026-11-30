@@ -50,7 +50,15 @@ Date to be set when the tag `v1.0.0` exists (a person sets it; this entry is a d
 - Runbook (`docs/runbook.md`), onboarding guide (`docs/onboarding.md`), ADR index, ADR 0008 (two-factor sign-in) and the clean-machine test record (`docs/clean-machine-test.md`) (NFR-MNT-01).
 - CI dependency-audit job (`pip-audit`, hash-pinned tool set) on every push and weekly (backlog B-12); Dependabot for actions and packages (DEF-041).
 
+- Configuration contract for deployment: `APP_ENV=production` makes `DB_PATH`, `SESSION_SIGNER` (at least 32 characters) and `ALLOWED_HOSTS` required with no defaults, so the app refuses to start and names each missing setting; `.env.example` documents every setting the code reads (NFR-SEC-04, NFR-MNT-01).
+- `script/setup` checks its prerequisites (git, Python 3.11 or newer, venv) with readable messages and is safe to run twice; `script/enrol` and `script/demo-proposal` wrappers (NFR-MNT-01).
+- A secret scan of the whole git history in CI (`tools/secrets_scan.py --history`), `docs/secret-rotation.md` (owners, rotation steps, rotation log) (NFR-SEC-04).
+- `THIRD-PARTY-NOTICES.md` (47 packages, obligations named) and a CycloneDX dependency inventory `docs/sbom.cdx.json`, regenerated and checked in CI with `python tools/make_notices.py`.
+- CI "fresh-install" job (a clean clone on a GitHub-hosted runner, timed transcript) and `tools/smoke_remote.py`, a post-deploy smoke test that fails loudly; `tools/container_proof.sh` (a bare-container run of the README and a timed rollback rehearsal) (NFR-MNT-01).
+- `docs/handoff.md`, `docs/deployment.md`, a rehearsed rollback in `docs/runbook.md`, a bus-factor register, `docs/release-checklist.md`, five groomed GitHub issues (#16 to #20) and a tracking issue (#21).
+
 ### Changed
+- In production the session cookie is always `Secure`, also behind an HTTPS proxy (NFR-SEC, DEF-042).
 - Sign-in is on by default in `script/start` (`AUTH_ENFORCED=1`): two-factor sign-in with Argon2id password hashes; old scrypt hashes upgrade at the next sign-in (FR-AUTH-01, DEF-040, ADR 0008).
 - Dependencies are split into runtime and developer files, hash-pinned and installed with `--require-hashes`; pip and both GitHub Actions are pinned (DEF-041).
 - Real-model answers need a confidence of at least 85 before automatic dispatch (FR-AGENT-03, NFR-SEC-02, DEF-029).
@@ -62,6 +70,7 @@ Date to be set when the tag `v1.0.0` exists (a person sets it; this entry is a d
 - A real model could dispatch with no human review at confidence 75 (FR-AGENT-03, NFR-SEC-02, DEF-029); the 24-hour purge never ran by itself (NFR-PRIV-01, DEF-030); no browser security headers (NFR-SEC-01, DEF-031).
 - Crashes and abuse on routes: deeply nested JSON and lone surrogate characters answered HTTP 500 (NFR-REL-01, DEF-033, DEF-034); the thinking-block stripper took quadratic time (DEF-035); any Host name was served (DEF-036); no Cache-Control on signed-in pages (DEF-037); no request size limit (DEF-038); the console rendered every waiting proposal (DEF-039).
 - CI token had default write rights, kept the checkout credential and had no time limit (DEF-041).
+- `script/bootstrap` was not executable in git, so the documented one-command bootstrap failed with "Permission denied" on Linux; found by the first run of the fresh-install CI job (NFR-MNT-01, DEF-043).
 - Every fixed defect above names a regression test that fails on the commit before the fix (`docs/regression-proof.md`).
 
 ### Known issues in 1.0.0

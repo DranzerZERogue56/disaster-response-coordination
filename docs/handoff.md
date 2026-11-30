@@ -58,7 +58,7 @@ The week ends when step 4 is merged. Nothing in this plan has been done by a sec
 | Canvas | the course site where the author submitted work | the author's university | not part of the product; the product never calls it | n/a |
 | Any model or cloud API key | none exist | n/a | none | n/a |
 
-Credential check (run for this document): `python tools/secrets_scan.py` printed `secrets check: 0 matches across 337 tracked files` on the working tree. **Credentials found in git history: none known; history scan: pending** (a history scan is being added by another workstream; this line must be replaced by its result). Rotation of compromised credentials: none found in the working tree.
+Credential check (run for this document): `python tools/secrets_scan.py` printed `secrets check: 0 matches across 337 tracked files` on the working tree. **Credentials found in git history: none.** `python tools/secrets_scan.py --history` (whole history, all refs, run in CI on every push) reported 0 unreviewed matches and 5 reviewed false positives on 2026-11-29 (each is a variable name or a sentence of prose with no value; they are listed in `HISTORY_ACCEPTED` in `tools/secrets_scan.py`). Rotation of compromised credentials: none was needed. The credentials the project uses, their owners and how to replace each are in `docs/secret-rotation.md`. GitHub's own secret scanning is a repository setting that was disabled on 2026-11-29; **Ben to enable it.**
 
 > Every row with a person's name in it is a liability. Before this project is truly handed off, the repository owner row must change to the new owner, and the dispatcher accounts must be re-enrolled on the new owner's machine.
 
