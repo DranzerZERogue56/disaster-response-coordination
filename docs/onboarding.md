@@ -46,7 +46,7 @@ Database rules (triggers, constraints) live in `migrations/*.sql`, not only in P
 
 ## 6. Your first issue
 
-**B-12 (second half): write a new file named `dependencies.md` in the `docs` folder.** Nobody has claimed it.
+**B-12 (second half): write a new file named `dependencies.md` in the `docs` folder (GitHub issue #16, labelled `good-first-issue`).** Nobody has claimed it.
 
 *Why:* the project pins every package so installs are repeatable (`requirements.txt`, hash-checked) and CI audits them for known vulnerabilities, but nothing says what each package is for or when someone last looked at it. A new maintainer cannot tell which ones are safe to swap or remove.
 

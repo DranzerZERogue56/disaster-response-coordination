@@ -1,6 +1,6 @@
 # Backlog issue drafts
 
-**These are drafts. Nothing has been created on GitHub.** They are written so the author can paste each one into a new issue after he has read it. The top of the backlog, with the full acceptance criteria for each item, is `docs/backlog.md`; the defect entries are in `docs/defect-log.md`.
+**These were created on GitHub on 2026-11-29 as issues #16 to #20, with the tracking issue #21 ('Post-1.0 roadmap') linking all five; the seven old task-list issues (#1 to #8) were closed with a comment saying where each was built.** The text below is the source they were created from. They are written so the author can paste each one into a new issue after he has read it. The top of the backlog, with the full acceptance criteria for each item, is `docs/backlog.md`; the defect entries are in `docs/defect-log.md`.
 
 Rules used for these drafts:
 - Exactly one issue carries the label `good-first-issue`: issue 1.
