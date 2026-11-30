@@ -88,12 +88,14 @@ Do not write anything in the table below that was not observed. A field that was
 
 | Field | Value |
 |---|---|
-| Environment (where: machine, OS, container or CI runner, who owns it) | |
-| Tag or commit deployed | |
-| Date and start time | |
-| Operator (who typed the commands) | |
-| Elapsed time, from `git clone` to a healthy `/healthz` | |
-| Attempts and what broke (one line per failure: command, message, fix) | |
-| Final check output (`curl .../healthz`) | |
+| Environment (where: machine, OS, container or CI runner, who owns it) | A bare `debian:bookworm-slim` container (Debian 12, x86_64, no git, no Python, no curl) under Docker Desktop on the author's laptop. Owner: the author. A second environment, a GitHub-hosted Ubuntu runner, is the CI "fresh-install" job (its run summary is added here once it has run). |
+| Tag or commit deployed | Branch `HW-submissions` at commit `9fb6db0` (the `v1.0.0` tag does not exist yet; the rollback used a local stand-in tag `v1.0.0-rehearsal`) |
+| Date and start time | 2026-11-30 01:27 UTC (2026-11-29 19:27 Central) |
+| Operator (who typed the commands) | The assistant ran `tools/container_proof.sh` at the author's request; the author has not yet re-run it by hand |
+| Elapsed time, from `git clone` to a healthy `/healthz` | About 15 seconds (clone at +18 s, healthy answer at +32 s of the 45-second container run), after 17 seconds to install git, Python 3.11.2 and curl |
+| Attempts and what broke (one line per failure: command, message, fix) | Attempt 1: `git: command not found` (fix: Debian install line in the README); `setup stopped: no Python 3.11 or newer was found` (the new prerequisite check; fix: install python3 and python3-venv); `python: command not found` in the README's enrol step (fix: `./script/enrol` and `./script/demo-proposal`). Attempt 2: no failures. |
+| Final check output (`curl .../healthz`) | `{"status":"ok"}` with `HTTP 200`; `python tools/smoke_remote.py` printed `PASS all smoke checks`; the signed-out console answered HTTP 401 |
+
+The full unedited transcript is `docs/evidence/m14-container-proof-and-rollback.md`.
 
 Related evidence that already exists and is not a substitute for this table: `docs/clean-machine-test.md` (run 1, by a tester who was not the author, on 2026-11-21: a partial run that was not timed; run 2 on the final documentation is still to do) and `docs/evidence/m13-command-outputs.md` (the recorded run of every documented command on 2026-11-23).

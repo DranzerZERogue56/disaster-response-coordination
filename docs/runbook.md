@@ -160,7 +160,7 @@ Sections 2 (start), 3 (healthy output), 4 (enrol, seed, add a proposal, setup) a
 
 ## 9. Rollback
 
-Use this when a newer tag misbehaves and you need to put an older tag back. Nothing in this section has been rehearsed yet (see the rehearsal record at the end), so every step is **UNVERIFIED** as a whole, although each command is one the repository already uses elsewhere.
+Use this when a newer tag misbehaves and you need to put an older tag back. This section was rehearsed once on 2026-11-29 in a bare container (see the rehearsal record at the end and `docs/evidence/m14-container-proof-and-rollback.md`); it has not yet been run by a second person or against a hosted deployment.
 
 **Before you start:** the example below moves from `v1.0.0` to `v0.9.0-rc.2`, the tag before it. `git tag` lists the others. Run everything from Git Bash in the repository folder.
 
@@ -190,6 +190,6 @@ A rollback is not trusted until someone has timed it. Fill one row per rehearsal
 
 | Date | Tag moved from | Tag moved to | Elapsed wall-clock time | Outcome |
 |---|---|---|---|---|
-| NOT YET REHEARSED | NOT YET REHEARSED | NOT YET REHEARSED | NOT YET REHEARSED | NOT YET REHEARSED |
+| 2026-11-29 19:27 Central (2026-11-30 01:27 UTC), bare `debian:bookworm-slim` container, `tools/container_proof.sh` | `v1.0.0-rehearsal` (local stand-in at `9fb6db0`, production mode) | `v0.9.0-rc.2`, then back | Steps 1 to 7: **6 s**; plus the account fix of step 8: 6 s; roll forward (step 9): 6 s; whole rehearsal 12 s | Worked. `/healthz` answered `{"status":"ok"}` on the older tag. The data hazard was real: an account made on the newer code got HTTP 401 on `v0.9.0-rc.2`; re-enrolling it there gave a sign-in redirect (HTTP 303); after rolling forward the same account signed in (HTTP 303). Transcript: `docs/evidence/m14-container-proof-and-rollback.md` |
 
 Partial dry run, not a rehearsal: on 2026-11-29 the assistant followed steps 3, 5, 6 and 7 in a throwaway fresh clone (database copied, `git checkout v0.9.0-rc.2`, `./script/setup`, `./script/start`). `./script/setup` printed `migrate.py: 0 migration(s) applied, database at data/dev.sqlite` and `setup complete`, and `curl http://127.0.0.1:8080/healthz` answered `{"status":"ok"}` with HTTP 200. Starting point was `v0.9.0-rc.2-40-ga27684d` (not a v1.0.0 tag, which did not exist yet). Steps 1, 2, 4, 8 and 9 and the password hazard were not run, and the run was not timed by a person, so the table above stays unfilled. Note that `git status` in a fresh clone lists `data/` as untracked after setup; step 4 means changed tracked files only.
