@@ -41,7 +41,7 @@ History before this file's first release section: tag `milestone-3` (2026-09-13)
 
 ## [1.0.0] - UNRELEASED
 
-Date to be set when the tag `v1.0.0` exists (a person sets it; this entry is a draft until then). Everything after `0.9.0-rc.2` is in this release; the same changes, in more detail, are in the `[Unreleased]` section below, and rc.1 and rc.2 sections stay as they were. Numbers come from `docs/test-results.md` (last full run recorded there: commit `ee22259`, 815 passed, line coverage 96.19%, verified Must requirements 29 of 31, regression proof 41 of 41); the 1.0.0 run is to be recorded at release time.
+Date to be set when the tag `v1.0.0` exists (a person sets it; this entry is a draft until then). Everything after `0.9.0-rc.2` is in this release; the same changes, in more detail, are in the `[Unreleased]` section below, and rc.1 and rc.2 sections stay as they were. Numbers come from `docs/test-results.md` (last full run recorded there: commit `13ea623`, 929 passed, line coverage 96.26%, verified Must requirements 29 of 31, regression proof 43 of 43); the 1.0.0 run is to be recorded at release time.
 
 ### Added
 - Release workflow: pushing a tag that starts with `v` re-runs lint, tests and build, refuses a lightweight tag, refuses missing or draft release notes, and publishes a GitHub release with a source archive and its SHA-256 checksum (`.github/workflows/release.yml`, `docs/release-checklist.md`; hygiene tests guard that only the release job holds `contents: write`).
