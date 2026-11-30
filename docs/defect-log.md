@@ -56,6 +56,7 @@ Environment for all unless stated: Windows 11, Python 3.11.8, SQLite 3.43.1, fak
 | DEF-041 | The CI workflow sets no token permissions, leaves the checkout token in the git config and has no job time limit | NFR-SEC (supply chain) | S4 | P3 | pipeline audit (M13) | Fixed | `414fe16` | `test_the_token_is_limited_to_reading_the_repository` |
 | DEF-042 | In production the session cookie is Secure only when the app itself sees HTTPS; behind a hosting proxy that ends TLS it is sent without the Secure flag | NFR-SEC (area 3) | S4 | P3 | Milestone 14 deployment planning | Fixed | `0c50166` | `test_production_sets_the_secure_flag_on_the_session_cookie_over_plain_http` |
 | DEF-043 | `script/bootstrap` was committed without the executable bit, so the fresh-install CI job failed with 'Permission denied' on Linux | NFR-MNT-01 | S3 | P2 | fresh-install CI job (M14) | Fixed | `2fe0e3f` | `test_every_script_is_executable_in_git` |
+| DEF-044 | In production the sign-in is off unless the host also sets AUTH_ENFORCED=1: the first hosted deployment served the dispatcher console to a signed-out caller | FR-AUTH-01 | S2 | P1 | post-deploy smoke test against the live site (M14) | Fixed | `FIX` | `test_production_without_auth_enforced_set_still_refuses_a_signed_out_caller` |
 
 ---
 
@@ -405,3 +406,11 @@ Environment for all unless stated: Windows 11, Python 3.11.8, SQLite 3.43.1, fak
 - **Evidence:** the fresh-install job log (run for `9fb6db0`); `tests/unit/test_pipeline_and_script_hygiene.py::test_every_script_is_executable_in_git` (fails before the fix).
 - **Severity S3:** the documented one-command bootstrap fails on every Linux and macOS clone; the step-by-step path still works; **Priority P2:** one `git update-index --chmod=+x`.
 - **Traceability and status:** NFR-MNT-01; Fixed (executable bit set in the index; a test now checks every script). Owner: Ben.
+
+### DEF-044 — Production mode did not force the sign-in on
+- **Environment:** commit `0332190`; the first hosted deployment (PythonAnywhere, 2026-11-29 about 21:45 Central), found by `tools/smoke_remote.py` run against the live URL.
+- **Steps:** 1. Deploy with `APP_ENV=production`, `DB_PATH`, `SESSION_SIGNER` and `ALLOWED_HOSTS` set (the four settings the documentation listed) and nothing else. 2. `GET /dispatcher` while signed out.
+- **Expected vs actual:** Expected: HTTP 401, because FR-AUTH-01 says a caller who is not signed in cannot approve anything. Actual: HTTP 200 and the whole console, with working Approve and Reject buttons. The sign-in was only enforced when `AUTH_ENFORCED=1` was set; `script/start` sets it, a hosting WSGI file does not. Production mode refused `AUTH_ENFORCED=0` but did not require it.
+- **Evidence:** the smoke test output `FAIL /dispatcher: answered 200 while signed out, so the sign-in is OFF (expected 401)`; `tests/integration/test_production_gate.py` (5 tests fail before the fix).
+- **Severity S2:** on the public internet anyone could approve or override; it was reachable for about ten minutes and held only demo data, and it was closed at once by adding `AUTH_ENFORCED=1` to the host's settings; **Priority P1:** fixed the same evening, before submission.
+- **Traceability and status:** FR-AUTH-01, DEF-018 (the same class, in the default start path); Fixed (the gate is always on when `APP_ENV=production`). Owner: Ben.

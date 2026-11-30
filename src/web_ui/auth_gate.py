@@ -33,7 +33,8 @@ SESSION_HOURS = 8
 
 
 def enforced():
-    return os.environ.get("AUTH_ENFORCED") == "1"
+    """The sign-in is on when AUTH_ENFORCED=1, and ALWAYS on in production: a host that forgets the setting must not expose the console (DEF-044)."""
+    return os.environ.get("AUTH_ENFORCED") == "1" or os.environ.get("APP_ENV", "").strip() == "production"
 
 
 def current_dispatcher_id(conn):
