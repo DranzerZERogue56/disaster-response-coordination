@@ -98,4 +98,15 @@ Do not write anything in the table below that was not observed. A field that was
 
 The full unedited transcript is `docs/evidence/m14-container-proof-and-rollback.md`.
 
+### Second environment: a GitHub-hosted runner (CI job "fresh-install")
+
+| Field | Value |
+|---|---|
+| Environment | A GitHub Actions hosted virtual machine: Linux 7.0.0-1020-azure, Ubuntu 26.04.1 LTS, x86_64, Python 3.14.4 (not the 3.11 the project is tested on; the pinned packages installed and ran anyway). Owned by GitHub, not by the author. |
+| Run | https://github.com/DranzerZERogue56/disaster-response-coordination/actions/runs/46335401476 (job "fresh-install", commit `20d4f1a`, 2026-11-30 01:31 UTC) |
+| Operator | The workflow itself (no human typing): a new empty clone, `./script/bootstrap`, `./script/start`, `./script/demo-proposal` (the job calls the same Python tool), `python tools/smoke_remote.py` |
+| Elapsed | `./script/bootstrap` took **7 seconds**; `/healthz` answered after **2 seconds** of waiting |
+| What broke the first time | The first two runs (commits `9fb6db0` and `36d06a6`) **failed at `./script/bootstrap` with `Permission denied`**: the file had no executable bit in git (DEF-043). Fixed in `084bdeb` with a test that checks every script. The same runs also failed the history secret scan because a line in `tools/container_proof.sh` named a password variable; it was reworded and the old commit was recorded as a reviewed false positive. |
+| Result | `GET /healthz` returned `{"status":"ok"}`; the demo proposal was created (`Proposal 1 is waiting for a person (unit 1 is held for it).`); `PASS all smoke checks against http://127.0.0.1:8080`; "All steps passed." |
+
 Related evidence that already exists and is not a substitute for this table: `docs/clean-machine-test.md` (run 1, by a tester who was not the author, on 2026-11-21: a partial run that was not timed; run 2 on the final documentation is still to do) and `docs/evidence/m13-command-outputs.md` (the recorded run of every documented command on 2026-11-23).
