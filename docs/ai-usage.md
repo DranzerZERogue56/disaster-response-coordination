@@ -419,7 +419,7 @@ Format: `Checked N of M claims in the verification log; N-x held up as stated. T
 ---
 
 **Date:** 2026-11-15
-**Zone:** Green for the decisions (Ben's); Amber for the wording and the code (Ben has read most of it)
+**Zone:** Green for the decisions (Ben's); Amber for the wording and the code (Ben has read all of it)
 **Tool:** Claude Code (Claude Sonnet 5.5); three background worker agents of the same model for documents and fact sheets
 **What I asked for:** (1) Build an Ollama client for my local Qwen 3 model with a kill switch. (2) Log and fix DEF-029: a real model answered a vague report at confidence 75, exactly the auto-dispatch bar; I chose a stricter bar for real-model answers (the number 85 was picked by the assistant because I gave none, and I still have to confirm it). (3) Write my disposition for the Ollama change request in rough notes and have the assistant widen it into full sentences with specifics, which I then rewrite.
 **What I kept/changed:** The assistant wrote the client, the wiring, the stub-server tests and the DEF-029 fix and regression test. My three decisions on CR-011 were mine (accept almost all; defer HTTPS to about two weeks out; reject several or larger local models and the hardware sections in favour of one demo model). The assistant turned those notes into CR-011, CR-013 and CR-014, keeping my original words verbatim at the bottom of each and marking anything it added beyond my meaning "assistant, Ben to confirm". The three change requests are drafts until I rewrite and sign them. A worker wrote documents (seam map, failure-mode table, changelog, backlog, a security fact sheet); none of them wrote the security findings or any change-request disposition, which the assignment says must be mine.
