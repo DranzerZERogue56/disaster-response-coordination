@@ -72,6 +72,7 @@ Source: vendor pages read on 2026-11-29 (`help.pythonanywhere.com/pages/FreeAcco
    import os, sys
    sys.path.insert(0, "/home/<user>/app")
    os.environ["APP_ENV"] = "production"
+   os.environ["AUTH_ENFORCED"] = "1"   # belt and braces: since DEF-044 production always enforces the sign-in anyway
    os.environ["DB_PATH"] = "/home/<user>/data/app.sqlite"
    os.environ["SESSION_SIGNER"] = "<48 random characters, never committed>"
    os.environ["ALLOWED_HOSTS"] = "<user>.pythonanywhere.com"

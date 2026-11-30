@@ -67,6 +67,7 @@ DEFECTS = [
     ("DEF-041", "414fe16", "tests/unit/test_pipeline_and_script_hygiene.py::test_the_token_is_limited_to_reading_the_repository[ci.yml]"),
     ("DEF-042", "0c50166", "tests/integration/test_production_cookie.py::test_production_sets_the_secure_flag_on_the_session_cookie_over_plain_http"),
     ("DEF-043", "2fe0e3f", "tests/unit/test_pipeline_and_script_hygiene.py::test_every_script_is_executable_in_git"),
+    ("DEF-044", "1df9e2a", "tests/integration/test_production_gate.py::test_production_without_auth_enforced_set_still_refuses_a_signed_out_caller[/dispatcher]"),
     ("DEF-018", "6eb890b", "tests/acceptance/test_acceptance_criteria.py::test_FR_AUTH_01_AC2_an_unauthenticated_caller_cannot_approve"),
 ]
 
