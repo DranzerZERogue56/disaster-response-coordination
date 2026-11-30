@@ -59,6 +59,26 @@ There is no log shipping, rotation or retention. **UNVERIFIED** for any hosted s
 
 A free host is being attempted by the author on the night of 2026-11-29. This section will be completed from what he actually does: the host chosen, the commands run, what worked, what broke and how long it took. Until then it holds no claims about any hosting service, and nothing below should be read as a verified procedure.
 
+### Attempt 1: trial deployment from the branch (2026-11-29, evening Central) — what actually happened
+
+Deployed by the author on a PythonAnywhere free (Beginner) account, from branch `HW-submissions` at commit `0332190` (the tag `v1.0.0` did not exist yet; the deployment is redone from the tag once it does). URL: `https://drazer886.pythonanywhere.com`. The author typed the console and Web-tab steps; the assistant checked the public site from outside.
+
+| Step | Result (real, in order) |
+|---|---|
+| Python version | `python3.11` was available; `python3.11 -m venv .venv` worked |
+| `pip install --require-hashes -r requirements.txt` | succeeded: Flask 3.1.3, argon2-cffi 25.1.0, Jinja2 3.1.6, Werkzeug 3.1.9 and the other runtime pins (screenshot taken by the author) |
+| First mistake (the author's, from a placeholder in the instructions) | `export DB_PATH=/home/USER/data/app.sqlite` left the word `USER` in: `./script/seed` stopped with `mkdir: cannot create directory '/home/USER': Permission denied` |
+| Second mistake | the home folder is `/home/Drazer886` (capital D); Linux paths are case-sensitive, so `/home/drazer886/...` failed with `Permission denied`. Fixed by using `$HOME/data/app.sqlite` |
+| Running `./script/start` on the host | `Address already in use`: PythonAnywhere owns port 8080 and runs the app through its WSGI file; `./script/start` is not used there |
+| Before the web app existed | `https://drazer886.pythonanywhere.com/healthz` answered HTTP 404 with PythonAnywhere's "Coming Soon" page (HTTPS worked) |
+| After the web app was created and reloaded | `/healthz` answered `HTTP 200 {"status":"ok"}` with the security headers (Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Cache-Control: no-store); `/login` answered HTTP 200 |
+| **First smoke test of the live site** | `python tools/smoke_remote.py https://drazer886.pythonanywhere.com` printed `FAIL /dispatcher: answered 200 while signed out, so the sign-in is OFF (expected 401)`. **A real defect (DEF-044, S2):** production mode did not force the sign-in on when the host did not set `AUTH_ENFORCED=1`. The console was open to a signed-out caller for about ten minutes (demo data only) |
+| Mitigation | the author added `os.environ["AUTH_ENFORCED"] = "1"` to the WSGI file and reloaded |
+| Smoke test after the mitigation | `PASS all smoke checks against https://drazer886.pythonanywhere.com`; signed-out `/dispatcher` answered HTTP 401; `/login` HTTP 200; `/healthz` `{"status":"ok"}` |
+| Code fix | production mode now always enforces the sign-in (DEF-044, commit `1df9e2a`, regression test `tests/integration/test_production_gate.py`) |
+
+Not yet confirmed: whether the signup asked for a payment card (**Ben to confirm**), the cost (a free account: $0, **Ben to confirm**), the elapsed time of the whole deployment, and that the signed-in console works over HTTPS (the author has not yet signed in on the live site in this record).
+
 ### Prepared steps for the attempt (PythonAnywhere free account) — researched, NOT yet run
 
 Source: vendor pages read on 2026-11-29 (`help.pythonanywhere.com/pages/FreeAccountsFeatures/`, `pythonanywhere.com/pricing/`, `blog.pythonanywhere.com/221/`), all undated pages. Facts the research could **not** confirm: whether signup needs a card, whether Python 3.11 is offered (the vendor's Flask page uses 3.13), whether the host forwards `X-Forwarded-Proto`. Facts it did find: a 512 MiB private home directory (so the SQLite file survives restarts), free HTTPS, one web app at `<username>.pythonanywhere.com`, and that a free app expires after 1 month unless you click Extend. Render (no persistent disk), Fly.io (card on file) and Hugging Face Docker Spaces (paid plan) were ruled out from their own pages.

@@ -70,6 +70,7 @@ Date to be set when the tag `v1.0.0` exists (a person sets it; this entry is a d
 - A real model could dispatch with no human review at confidence 75 (FR-AGENT-03, NFR-SEC-02, DEF-029); the 24-hour purge never ran by itself (NFR-PRIV-01, DEF-030); no browser security headers (NFR-SEC-01, DEF-031).
 - Crashes and abuse on routes: deeply nested JSON and lone surrogate characters answered HTTP 500 (NFR-REL-01, DEF-033, DEF-034); the thinking-block stripper took quadratic time (DEF-035); any Host name was served (DEF-036); no Cache-Control on signed-in pages (DEF-037); no request size limit (DEF-038); the console rendered every waiting proposal (DEF-039).
 - CI token had default write rights, kept the checkout credential and had no time limit (DEF-041).
+- With `APP_ENV=production` the sign-in was only enforced when the host also set `AUTH_ENFORCED=1`, so the first hosted deployment served the dispatcher console to a signed-out caller for about ten minutes; found by `tools/smoke_remote.py` against the live site; production now always enforces the sign-in (FR-AUTH-01, DEF-044, S2).
 - `script/bootstrap` was not executable in git, so the documented one-command bootstrap failed with "Permission denied" on Linux; found by the first run of the fresh-install CI job (NFR-MNT-01, DEF-043).
 - Every fixed defect above names a regression test that fails on the commit before the fix (`docs/regression-proof.md`).
 
