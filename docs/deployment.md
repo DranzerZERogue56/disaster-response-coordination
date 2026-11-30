@@ -32,11 +32,11 @@ git checkout v1.0.0
 What each step should do (from `docs/evidence/m13-command-outputs.md` for `./script/setup`, `./script/seed` and the account step that `./script/bootstrap` runs in sequence; `./script/bootstrap` itself has no recorded output yet and is **UNVERIFIED** here):
 
 1. `git checkout v1.0.0` prints a note that you are in a detached HEAD state. That is normal for a tag. Confirm with `git describe --tags`, which must print `v1.0.0`.
-2. `./script/bootstrap` runs setup (virtual environment, pinned packages, nine migrations), seed (demo units and one scenario run) and `python tools/enrol_dispatcher.py demo-dispatcher dispatcher`. Recorded for the steps it chains: setup ends with `migrate.py: 9 migration(s) applied, database at data/dev.sqlite` then `setup complete`; seed ends with `seed complete`; the account step prints `Account ready: demo-dispatcher (dispatcher) in data/dev.sqlite` and a one-time password and phone setup key, **shown once, so write them down**. It ends with `bootstrap complete` (from the script's source, not from a recorded run).
+2. `./script/bootstrap` runs setup (virtual environment, pinned packages, nine migrations), seed (demo units and one scenario run) and `./script/enrol`. Recorded for the steps it chains: setup ends with `migrate.py: 9 migration(s) applied, database at data/dev.sqlite` then `setup complete`; seed ends with `seed complete`; the account step prints `Account ready: demo-dispatcher (dispatcher) in data/dev.sqlite` and a one-time password and phone setup key, **shown once, so write them down**. It ends with `bootstrap complete` (from the script's source, not from a recorded run).
 3. Type the phone setup key into an authenticator app.
 4. `./script/start` keeps the terminal busy and serves `http://127.0.0.1:8080`.
 
-If you prefer the steps one at a time, `./script/setup`, `./script/seed` and `python tools/enrol_dispatcher.py demo-dispatcher dispatcher` are identical to what `./script/bootstrap` calls, in that order.
+If you prefer the steps one at a time, `./script/setup`, `./script/seed` and `./script/enrol` are identical to what `./script/bootstrap` calls, in that order.
 
 To move to a different tag later, stop the app and see `docs/runbook.md` section 9 (rollback): the same procedure applies in both directions.
 
@@ -45,7 +45,7 @@ To move to a different tag later, stop the app and see `docs/runbook.md` section
 1. Liveness: in a second window, `curl http://127.0.0.1:8080/healthz` must print `{"status":"ok"}` (recorded, HTTP 200). HTTP 500 means the database cannot be opened: `docs/runbook.md` section 6, F-08.
 2. A signed-out page must be refused: `GET /dispatcher` answers HTTP 401 (recorded). That is correct, not a fault.
 3. Post-deploy smoke test against a running URL: `python tools/smoke_remote.py http://127.0.0.1:8080`. That tool is added by another workstream of this milestone and may not exist in your checkout; if the file is missing, use steps 1 and 2 and the repository's own `./script/smoke`, which ends with `smoke: all checks passed` (recorded). **UNVERIFIED** until the tool is integrated and run.
-4. End to end: `python tools/add_demo_proposal.py`, sign in at `http://127.0.0.1:8080/login`, and approve the proposal on `/dispatcher` within 4 minutes.
+4. End to end: `./script/demo-proposal`, sign in at `http://127.0.0.1:8080/login`, and approve the proposal on `/dispatcher` within 4 minutes.
 
 ## 4. Where logs live
 

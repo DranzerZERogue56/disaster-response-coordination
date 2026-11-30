@@ -61,6 +61,8 @@ def install_gate(app):
     app.config["SECRET" + "_KEY"] = os.environ.get("SESSION_SIGNER") or os.urandom(32).hex()  # built in two parts: it is a Flask setting name, not a credential
     app.config["SESSION_COOKIE_SAMESITE"] = "Strict"
     app.config["SESSION_COOKIE_HTTPONLY"] = True
+    production = os.environ.get("APP_ENV", "").strip() == "production"
+    app.config["SESSION_COOKIE_SECURE"] = production  # in production the cookie is never sent over plain http
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=SESSION_HOURS)
     app.register_blueprint(bp)
 
@@ -70,7 +72,7 @@ def install_gate(app):
             return None
         if request.path in OPEN_PATHS or request.path.startswith("/static/"):
             return None
-        app.config["SESSION_COOKIE_SECURE"] = request.is_secure
+        app.config["SESSION_COOKIE_SECURE"] = request.is_secure or production  # DEF-042: behind an HTTPS proxy the app sees plain http
         if not _active(app.extensions["active_sessions"]):
             session.clear()
             return _needs_sign_in()

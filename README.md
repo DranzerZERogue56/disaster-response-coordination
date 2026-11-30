@@ -28,6 +28,8 @@ The animation above (`docs/demo/signin-and-approve.gif`) shows the current flow:
 
 On Windows, run every `./script/...` command from **Git Bash**, not PowerShell or Command Prompt.
 
+On a bare Debian 12 or Ubuntu machine (checked in a `debian:bookworm-slim` container on 2026-11-29): `apt-get install -y git ca-certificates python3 python3-venv curl` (add `sudo` if you are not root). That installs Python 3.11.2, which is enough.
+
 ## 4. Install
 
 ```
@@ -60,7 +62,7 @@ For a real deployment set `APP_ENV=production`: then `DB_PATH`, `SESSION_SIGNER`
 
 ```
 ./script/seed
-python tools/enrol_dispatcher.py demo-dispatcher dispatcher
+./script/enrol
 ./script/start
 ```
 
@@ -70,7 +72,7 @@ python tools/enrol_dispatcher.py demo-dispatcher dispatcher
 
 1. In a second Git Bash window, in the same folder, check the app is alive: `curl http://127.0.0.1:8080/healthz` prints `{"status":"ok"}`.
 2. Open `http://127.0.0.1:8080/login` in a browser and sign in as `demo-dispatcher` with the password and the six-digit code from the phone.
-3. In the second window run `python tools/add_demo_proposal.py`. It prints `Proposal 1 is waiting for a person (unit 1 is held for it).` (the number may differ).
+3. In the second window run `./script/demo-proposal`. It prints `Proposal 1 is waiting for a person (unit 1 is held for it).` (the number may differ).
 4. Reload `http://127.0.0.1:8080/dispatcher`. The proposal is listed under "Proposals waiting for a decision".
 5. Press the **Approve** button on it **within 4 minutes**, or the unit is released and the proposal times out (run step 3 again for a fresh one). The page shows `Proposal 1 approved; unit 1 notified.`, the proposal leaves the waiting list and the unit shows as assigned.
 
@@ -103,12 +105,12 @@ docs/           specification, architecture, runbook, onboarding, decision recor
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `./script/smoke` prints a Python traceback ending in `sqlite3.OperationalError: unable to open database file` | the smoke check breaks the database on purpose to prove `/healthz` reports failure | nothing: it is correct if the last lines are `smoke: /healthz correctly fails when the data store is unavailable (500)` and `smoke: all checks passed` |
-| `Sign-in failed. Check the username, password and code, or try again later.` | wrong password or code, a code already used, or the account is locked for 300 seconds after 5 failures | wait for a fresh code, retry; run `python tools/enrol_dispatcher.py demo-dispatcher dispatcher` to reset the account |
+| `Sign-in failed. Check the username, password and code, or try again later.` | wrong password or code, a code already used, or the account is locked for 300 seconds after 5 failures | wait for a fresh code, retry; run `./script/enrol` to reset the account |
 | HTTP 401 from `/dispatcher` or any route while signed out | the sign-in is on and you have no session | sign in at `/login` |
 | HTTP 401 from `POST /reports`, the scenario tool or heartbeats | the sign-in refuses callers with no account (DEF-032, open) | run the demo with `AUTH_ENFORCED=0 ./script/start` |
 | HTTP 400 on every request from a browser or tool | the Host name is not `localhost` or `127.0.0.1` (DEF-036) | use `http://127.0.0.1:8080`, or set `ALLOWED_HOSTS` |
 | HTTP 413 | the request body is over 1 MiB (DEF-038) | send a smaller body |
-| The proposal vanished before you pressed Approve | the 4-minute hold ended and the unit was released | `python tools/add_demo_proposal.py` for a new one |
+| The proposal vanished before you pressed Approve | the 4-minute hold ended and the unit was released | `./script/demo-proposal` for a new one |
 
 ## 10. License
 

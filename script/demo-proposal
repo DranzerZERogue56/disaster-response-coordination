@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Put one proposal in front of the dispatcher console so there is something to approve: ./script/demo-proposal
+# The app may be running. Approve it within 4 minutes or its unit is released.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source script/common.sh
+"$PYTHON" tools/add_demo_proposal.py "$@"

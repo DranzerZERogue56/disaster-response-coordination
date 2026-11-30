@@ -48,10 +48,10 @@ A signed-out request to any other page, for example `GET /dispatcher`, returns H
 
 | Task | Command | How often | Expected result |
 |---|---|---|---|
-| Create or reset a dispatcher account | `python tools/enrol_dispatcher.py demo-dispatcher dispatcher` | once per person, and when a phone is lost | prints `Account ready: demo-dispatcher (dispatcher) in data/dev.sqlite`, then a one-time password and phone setup key (recorded) |
+| Create or reset a dispatcher account | `./script/enrol` | once per person, and when a phone is lost | prints `Account ready: demo-dispatcher (dispatcher) in data/dev.sqlite`, then a one-time password and phone setup key (recorded) |
 | Apply schema changes | `./script/setup` (or `python tools/migrate.py data/dev.sqlite`) | on release | `migrate.py: N migration(s) applied, database at data/dev.sqlite` (recorded for `./script/setup`) |
 | Seed demo data | `./script/seed` | for demos | ends with `seed complete` (recorded) |
-| Put one proposal in front of the console | `python tools/add_demo_proposal.py` | for demos | `Proposal 1 is waiting for a person (unit 1 is held for it).` (recorded) |
+| Put one proposal in front of the console | `./script/demo-proposal` | for demos | `Proposal 1 is waiting for a person (unit 1 is held for it).` (recorded) |
 | Back up the data | copy the SQLite file (stop the app first) | before any change you cannot undo | **UNVERIFIED**: no backup command has been run |
 | Restore from a backup | put the copy back at `DB_PATH` with the app stopped | on demand | **UNVERIFIED** |
 | Rotate a secret | the session signing key is random at each start unless `SESSION_SIGNER` is set; restart to rotate; there are no other stored secrets | on suspicion | **UNVERIFIED** |
@@ -89,7 +89,7 @@ Each entry comes from `docs/defect-log.md`. Commands marked UNVERIFIED have not 
 - **Symptom:** `Sign-in failed. Check the username, password and code, or try again later.` (the same message for every cause, on purpose).
 - **First check:** is the phone clock correct, was the code already used, were there 5 failures in a row (the account locks for 300 seconds)?
 - **Likely cause:** wrong password or code, reused code, lockout.
-- **Fix:** wait for a fresh code and retry; if the password or phone key is lost, `python tools/enrol_dispatcher.py <username> dispatcher` creates a new password and phone key (the old ones stop working).
+- **Fix:** wait for a fresh code and retry; if the password or phone key is lost, `./script/enrol <username> dispatcher` creates a new password and phone key (the old ones stop working).
 - **Verify the fix:** the sign-in page lets the person in and `/dispatcher` loads.
 - **If that does not work:** read the person's rows in the `auth_events` table; if they show sign-ins you do not recognise, section 7 (secret exposed).
 
@@ -98,7 +98,7 @@ Each entry comes from `docs/defect-log.md`. Commands marked UNVERIFIED have not 
 - **Symptom:** the proposal is gone from "Proposals waiting for a decision" and its unit is available again.
 - **First check:** was it more than 4 minutes since it appeared?
 - **Likely cause:** the 4-minute hold ended and the sweeper released the unit.
-- **Fix:** none needed; re-file the report, or for a demo run `python tools/add_demo_proposal.py`.
+- **Fix:** none needed; re-file the report, or for a demo run `./script/demo-proposal`.
 - **Verify the fix:** reload `/dispatcher`; the new proposal is listed.
 - **If that does not work:** check the app is running (section 3).
 
@@ -151,7 +151,7 @@ Each entry comes from `docs/defect-log.md`. Commands marked UNVERIFIED have not 
 
 - **Data loss suspected:** stop. Do not restart and do not run `./script/seed --reset`. Copy the database file somewhere safe first.
 - **A third-party service is down:** the only optional one is the local Ollama model; if it is down or slow the report is classified by the next tier (the rules stand-in) and the reasoning says so. Nothing else outside the machine is called.
-- **A secret may be exposed** (a password, phone key or session signer): reset the account with `python tools/enrol_dispatcher.py <username> dispatcher`, restart the app (new random session key), then investigate `auth_events`.
+- **A secret may be exposed** (a password, phone key or session signer): reset the account with `./script/enrol <username> dispatcher`, restart the app (new random session key), then investigate `auth_events`.
 - **Contact:** the author, Dranzer Rogue, through an issue at https://github.com/DranzerZERogue56/disaster-response-coordination. After handoff, the owner is whoever the handoff document written in Week 14 names.
 
 ## 8. Last verified
@@ -171,7 +171,7 @@ Use this when a newer tag misbehaves and you need to put an older tag back. Noth
 5. Move to the older tag: `git checkout v0.9.0-rc.2`. Git prints a detached HEAD note; that is normal. Confirm with `git describe --tags`.
 6. Re-run setup: `./script/setup`. It reinstalls the older pinned packages and runs the migration runner, which skips every migration already recorded and prints `migrate.py: 0 migration(s) applied, database at data/dev.sqlite` when nothing is new.
 7. Start the app: `./script/start`, then in a second window `curl http://127.0.0.1:8080/healthz`, which must print `{"status":"ok"}`.
-8. If the older code cannot read the newer database (a start-up error, HTTP 500 from `/healthz`, or accounts that cannot sign in), stop the app and put a database in place that the older code understands: either restore the copy from step 3 if it predates the problem, or delete the database and re-create it (`./script/seed --reset` **deletes the database file**; then `python tools/enrol_dispatcher.py demo-dispatcher dispatcher`). Then repeat step 7.
+8. If the older code cannot read the newer database (a start-up error, HTTP 500 from `/healthz`, or accounts that cannot sign in), stop the app and put a database in place that the older code understands: either restore the copy from step 3 if it predates the problem, or delete the database and re-create it (`./script/seed --reset` **deletes the database file**; then `./script/enrol`). Then repeat step 7.
 9. To roll forward again later, stop the app, run `git checkout v1.0.0`, `./script/setup`, `./script/start`, and check `/healthz`.
 
 ### The migration question: can the database go back?
@@ -180,7 +180,7 @@ Use this when a newer tag misbehaves and you need to put an older tag back. Noth
 
 What that means for the tags that exist, read from the repository and checked with `git diff --stat v0.9.0-rc.2 HEAD -- migrations`, which printed nothing: **the migration files at the `HW-submissions` head are identical to those in `v0.9.0-rc.2`** (0001 to 0009). A rollback between those two needs no schema change. Whether `v1.0.0` adds a migration is for the release workstream to state: if it does, and you roll back to an older tag, the older code runs against a schema with extra columns or triggers. Columns added with `ALTER TABLE ... ADD COLUMN` (migrations 0004 and 0009) are harmless to code that does not select them, but a new trigger could still reject an insert the older code makes. That was not tested.
 
-**A data hazard that is not a schema problem:** passwords are upgraded from scrypt to Argon2id the next time their owner signs in (`src/auth/passwords.py`, DEF-040). The code at `v0.9.0-rc.2` stores and checks scrypt hashes only. An account that signed in on newer code therefore cannot sign in on `v0.9.0-rc.2`. Fix: restore a database copy from before the upgrade, or re-enrol the account with `python tools/enrol_dispatcher.py <username> dispatcher`, which prints a new one-time password and phone key.
+**A data hazard that is not a schema problem:** passwords are upgraded from scrypt to Argon2id the next time their owner signs in (`src/auth/passwords.py`, DEF-040). The code at `v0.9.0-rc.2` stores and checks scrypt hashes only. An account that signed in on newer code therefore cannot sign in on `v0.9.0-rc.2`. Fix: restore a database copy from before the upgrade, or re-enrol the account with `./script/enrol <username> dispatcher`, which prints a new one-time password and phone key.
 
 **Data loss to expect:** anything written after the backup in step 3 is lost if you restore it, and incident data is purged after 24 hours anyway (NFR-PRIV-01).
 

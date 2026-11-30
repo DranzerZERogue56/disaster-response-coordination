@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Create or reset a dispatcher account: ./script/enrol [username] [role] [database-path]
+# (defaults: demo-dispatcher dispatcher). Prints a one-time password and phone setup key ONCE.
+# This wrapper uses the project's own Python, so it works the same on Windows (Git Bash), macOS and Linux.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source script/common.sh
+if [ "$#" -eq 0 ]; then
+  set -- demo-dispatcher dispatcher
+fi
+"$PYTHON" tools/enrol_dispatcher.py "$@"

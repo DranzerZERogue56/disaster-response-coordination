@@ -54,6 +54,7 @@ Environment for all unless stated: Windows 11, Python 3.11.8, SQLite 3.43.1, fak
 | DEF-039 | The console renders every waiting proposal (3.9 MB for 3,000) | NFR-REL-01 | S4 | P3 | Flask web-layer audit (M13) | Fixed | `4de41e2` | `test_the_console_shows_at_most_200_waiting_proposals_oldest_first_and_says_how_many_are_hidden` |
 | DEF-040 | Passwords hashed with scrypt at N=2^14 in a bare hex format: below the current OWASP cost, settings not stored with the hash, no upgrade path, no length cap | NFR-SEC (area 3) | S4 | P3 | password-hashing audit (M13) | Fixed | `eea20c5` | `test_signing_in_with_an_old_scrypt_hash_upgrades_it_to_argon2id` |
 | DEF-041 | The CI workflow sets no token permissions, leaves the checkout token in the git config and has no job time limit | NFR-SEC (supply chain) | S4 | P3 | pipeline audit (M13) | Fixed | `414fe16` | `test_the_token_is_limited_to_reading_the_repository` |
+| DEF-042 | In production the session cookie is Secure only when the app itself sees HTTPS; behind a hosting proxy that ends TLS it is sent without the Secure flag | NFR-SEC (area 3) | S4 | P3 | Milestone 14 deployment planning | Fixed | `FIX` | `test_production_sets_the_secure_flag_on_the_session_cookie_over_plain_http` |
 
 ---
 
@@ -387,3 +388,11 @@ Environment for all unless stated: Windows 11, Python 3.11.8, SQLite 3.43.1, fak
 - **Evidence:** `tests/unit/test_pipeline_and_script_hygiene.py` (three tests fail on the old file).
 - **Severity S4:** no step runs untrusted code or uses a secret, and the repository setting was not checked; **Priority P3:** three lines.
 - **Traceability and status:** NFR-SEC (supply chain, with the 2026-11-18 pinning work); Fixed (`permissions: contents: read`, `persist-credentials: false`, `timeout-minutes: 30`; Dependabot proposes action and package updates weekly). Owner: Ben.
+
+### DEF-042 — The session cookie is not marked Secure behind an HTTPS proxy
+- **Environment:** commit `e0cbae2`; found while planning the hosted deployment (`docs/deployment.md`).
+- **Steps:** 1. Run with `APP_ENV=production`. 2. Sign in through a proxy that ends TLS, so the app sees plain `http`. 3. Read the `Set-Cookie` header.
+- **Expected vs actual:** Expected: the session cookie carries `Secure` whenever the app is in production, so a browser never sends it over plain http. Actual: `Secure` was set only when `request.is_secure` was true, which a TLS-terminating proxy hides.
+- **Evidence:** `tests/integration/test_production_cookie.py` (fails before the fix).
+- **Severity S4:** needs a downgrade or a proxy mistake; the cookie is also `HttpOnly` and `SameSite=Strict`; **Priority P3:** one line, and it matters the moment the app is hosted.
+- **Traceability and status:** NFR-SEC (security review area 3); Fixed (production always sets `Secure`; development over plain http is unchanged). Owner: Ben.
