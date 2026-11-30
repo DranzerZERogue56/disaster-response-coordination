@@ -55,7 +55,7 @@ Environment for all unless stated: Windows 11, Python 3.11.8, SQLite 3.43.1, fak
 | DEF-040 | Passwords hashed with scrypt at N=2^14 in a bare hex format: below the current OWASP cost, settings not stored with the hash, no upgrade path, no length cap | NFR-SEC (area 3) | S4 | P3 | password-hashing audit (M13) | Fixed | `eea20c5` | `test_signing_in_with_an_old_scrypt_hash_upgrades_it_to_argon2id` |
 | DEF-041 | The CI workflow sets no token permissions, leaves the checkout token in the git config and has no job time limit | NFR-SEC (supply chain) | S4 | P3 | pipeline audit (M13) | Fixed | `414fe16` | `test_the_token_is_limited_to_reading_the_repository` |
 | DEF-042 | In production the session cookie is Secure only when the app itself sees HTTPS; behind a hosting proxy that ends TLS it is sent without the Secure flag | NFR-SEC (area 3) | S4 | P3 | Milestone 14 deployment planning | Fixed | `0c50166` | `test_production_sets_the_secure_flag_on_the_session_cookie_over_plain_http` |
-| DEF-043 | `script/bootstrap` was committed without the executable bit, so the fresh-install CI job failed with 'Permission denied' on Linux | NFR-MNT-01 | S3 | P2 | fresh-install CI job (M14) | Fixed | `FIX` | `test_every_script_is_executable_in_git` |
+| DEF-043 | `script/bootstrap` was committed without the executable bit, so the fresh-install CI job failed with 'Permission denied' on Linux | NFR-MNT-01 | S3 | P2 | fresh-install CI job (M14) | Fixed | `2fe0e3f` | `test_every_script_is_executable_in_git` |
 
 ---
 
