@@ -65,6 +65,7 @@ DEFECTS = [
     ("DEF-039", "4de41e2", "tests/integration/test_flask_web_layer.py::test_the_console_shows_at_most_200_waiting_proposals_oldest_first_and_says_how_many_are_hidden"),
     ("DEF-040", "eea20c5", "tests/unit/test_password_hashing.py::test_signing_in_with_an_old_scrypt_hash_upgrades_it_to_argon2id"),
     ("DEF-041", "414fe16", "tests/unit/test_pipeline_and_script_hygiene.py::test_the_token_is_limited_to_reading_the_repository[ci.yml]"),
+    ("DEF-042", "0c50166", "tests/integration/test_production_cookie.py::test_production_sets_the_secure_flag_on_the_session_cookie_over_plain_http"),
     ("DEF-018", "6eb890b", "tests/acceptance/test_acceptance_criteria.py::test_FR_AUTH_01_AC2_an_unauthenticated_caller_cannot_approve"),
 ]
 
