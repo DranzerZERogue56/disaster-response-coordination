@@ -42,6 +42,7 @@ HISTORY_ACCEPTED = (
     ("666cde8", "src/auth/passwords.py", 20),          # `password == ""` check
     ("666cde8", "src/auth/service.py", 47),            # `password = new_one_time_password()`
     ("feeb29e", "docs/security-review-facts.md", 106), # prose: "SECRET_KEY is not set"
+    ("cda1105", "tools/container_proof.sh", 46),      # a curl option that names the shell variable holding a throwaway password; the value is never in the file
 )
 
 
