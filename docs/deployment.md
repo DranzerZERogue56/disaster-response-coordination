@@ -77,7 +77,7 @@ Deployed by the author on a PythonAnywhere free (Beginner) account, from branch 
 | Smoke test after the mitigation | `PASS all smoke checks against https://drazer886.pythonanywhere.com`; signed-out `/dispatcher` answered HTTP 401; `/login` HTTP 200; `/healthz` `{"status":"ok"}` |
 | Code fix | production mode now always enforces the sign-in (DEF-044, commit `1df9e2a`, regression test `tests/integration/test_production_gate.py`) |
 
-Not yet confirmed: whether the signup asked for a payment card (**Ben to confirm**), the cost (a free account: $0, **Ben to confirm**), the elapsed time of the whole deployment, and that the signed-in console works over HTTPS (the author has not yet signed in on the live site in this record).
+Confirmed by the author on 2026-11-29: the PythonAnywhere signup was free and asked for **no payment card**. Not yet confirmed: the elapsed time of the whole deployment, and that the signed-in console works over HTTPS (the author has not yet signed in on the live site in this record).
 
 ### Prepared steps for the attempt (PythonAnywhere free account) — researched, NOT yet run
 
