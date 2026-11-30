@@ -9,7 +9,7 @@ This follows the course handoff template section by section. It is written for t
 - **What it is:** a decision-support tool for an emergency dispatcher: field reports go in, the system proposes which responder unit to send and how sure it is, and a person approves, modifies or rejects the proposal.
 - **Who uses it:** a dispatcher (one person at one console), and a student or evaluator reading the design. There are no production users: nothing is deployed.
 - **Status as of 2026-11-29:** prototype, working on one machine over plain HTTP; release v1.0.0 is being cut as part of Milestone 14 (see `CHANGELOG.md`). Open defects are in `docs/defect-log.md`; section 5 lists the ones that matter.
-- **Deployed at:** not deployed. It runs locally; see `docs/deployment.md` for what is and is not hosted and why.
+- **Deployed at:** a free demo on PythonAnywhere, `https://drazer886.pythonanywhere.com` (currently from branch `HW-submissions`; it is redeployed from the `v1.0.0` tag once that exists). It also runs locally; see `docs/deployment.md` for what happened and why.
 - **Start here:** `README.md` to run it, `docs/architecture.md` (section 0) to understand it, this file to take it over, `docs/onboarding.md` for the vocabulary.
 
 ## 1. Day one: get it running (target: under 30 minutes)
@@ -49,7 +49,7 @@ The week ends when step 4 is merged. Nothing in this plan has been done by a sec
 | Source repository | `https://github.com/DranzerZERogue56/disaster-response-coordination` | Dranzer Rogue (GitHub user DranzerZERogue56) | GitHub plan: **Ben to confirm** (free is assumed, UNVERIFIED) | Transfer ownership in the repository settings, then re-check branch settings and Dependabot |
 | CI | GitHub Actions, `.github/workflows/ci.yml` | same | included in the GitHub plan; minutes quota **Ben to confirm**. The workflow uses a read-only token and no secrets (`docs/ci-pipeline.md`) | nothing to transfer: there are no CI secrets |
 | Dependency updates | Dependabot, `.github/dependabot.yml` | same | no extra charge known; **Ben to confirm** | transfers with the repository |
-| Deploy target | none | n/a | nothing is hosted; no spend | see `docs/deployment.md` |
+| Deploy target | PythonAnywhere free (Beginner) account, user `drazer886`, one web app at `https://drazer886.pythonanywhere.com` | Dranzer Rogue | $0: the author reports the signup was free (card question: **Ben to confirm**); the free app expires after one month unless Extend is pressed on the Web tab (vendor blog, UNVERIFIED by us) | log in at pythonanywhere.com, Web tab; the production settings are in that account's WSGI file (never in the repository); rotate `SESSION_SIGNER` per `docs/secret-rotation.md` |
 | Domain name | none | n/a | no spend | n/a |
 | Database | one SQLite file at the path named by `DB_PATH` (default `data/dev.sqlite`), not committed | whoever runs the app | no spend | back up by stopping the app and copying the file; restore by putting the copy back (**UNVERIFIED**, see `docs/runbook.md` section 9) |
 | Local language model | Ollama on the same machine (tested with 0.40.16), model `qwen3:1.7b`, about 1.4 GB download | whoever runs it | no per-request cost; machine time only | no key exists; `OLLAMA_ENABLED=0` turns it off with no restart |
@@ -58,7 +58,7 @@ The week ends when step 4 is merged. Nothing in this plan has been done by a sec
 | Canvas | the course site where the author submitted work | the author's university | not part of the product; the product never calls it | n/a |
 | Any model or cloud API key | none exist | n/a | none | n/a |
 
-Credential check (run for this document): `python tools/secrets_scan.py` printed `secrets check: 0 matches across 337 tracked files` on the working tree. **Credentials found in git history: none.** `python tools/secrets_scan.py --history` (whole history, all refs, run in CI on every push) reported 0 unreviewed matches and 5 reviewed false positives on 2026-11-29 (each is a variable name or a sentence of prose with no value; they are listed in `HISTORY_ACCEPTED` in `tools/secrets_scan.py`). Rotation of compromised credentials: none was needed. The credentials the project uses, their owners and how to replace each are in `docs/secret-rotation.md`. GitHub's own secret scanning is a repository setting that was disabled on 2026-11-29; **Ben to enable it.**
+Credential check (run for this document): `python tools/secrets_scan.py` printed `secrets check: 0 matches across 337 tracked files` on the working tree. **Credentials found in git history: none.** `python tools/secrets_scan.py --history` (whole history, all refs, run in CI on every push) reported 0 unreviewed matches and 5 reviewed false positives on 2026-11-29 (each is a variable name or a sentence of prose with no value; they are listed in `HISTORY_ACCEPTED` in `tools/secrets_scan.py`). Rotation of compromised credentials: none was needed. The credentials the project uses, their owners and how to replace each are in `docs/secret-rotation.md`. GitHub's own secret scanning is a repository setting that was disabled on 2026-11-29;
 
 > Every row with a person's name in it is a liability. Before this project is truly handed off, the repository owner row must change to the new owner, and the dispatcher accounts must be re-enrolled on the new owner's machine.
 
@@ -71,7 +71,7 @@ Credential check (run for this document): `python tools/secrets_scan.py` printed
 5. **One SQLite file, one machine, one writer at a time.** Actually: `src/db.py` sets no busy timeout, so Python's default of 5 seconds applies and a long write makes others fail; the database is not shared between machines. A lock timeout has no test and no handler (`docs/architecture.md`, failure table, row 4). Do not put two app instances on one file.
 6. **The safety rule lives in database triggers, not only in Python.** The 11 triggers in `migrations/*.sql` stop a unit being assigned to an unapproved proposal and protect the override, tiebreak, reconciliation and sign-in logs from edits. Moving the data store (the MongoDB direction, ADR 0010, issue 5 in `docs/backlog-issues.md`) means re-creating every one of them as code and validators, each with a test that fails first. Do not drop a trigger to "fix" a log.
 7. **Windows needs Git Bash.** The `./script/*` files are bash scripts. PowerShell and Command Prompt cannot run them. The scripts pick the project's Python from `.venv/Scripts/python.exe` or `.venv/bin/python` (`script/common.sh`).
-8. **Dependabot opens pull requests every week** (`.github/dependabot.yml`, pip and GitHub Actions). On 2026-11-18 five were open (numbers 9 to 13); the current list is **Ben to confirm**. They are never merged automatically and were left unmerged on purpose. Do: read each, let CI run, merge only with the owner's agreement. The workflow pins actions to commit hashes and Dependabot updates the hash and the version comment together.
+8. **Dependabot opens pull requests every week** (`.github/dependabot.yml`, pip and GitHub Actions). On 2026-11-18 five were open (numbers 9 to 13); the current list is on the repository's Pull requests tab. They are never merged automatically and were left unmerged on purpose. Do: read each, let CI run, merge only with the owner's agreement. The workflow pins actions to commit hashes and Dependabot updates the hash and the version comment together.
 9. **`ruff.toml` has per-file ignores for security rules.** Tests ignore the assert and throwaway-password rules; `tools/**` ignores shell-call rules; `src/purge/job.py` ignores the SQL-string rule because it joins fixed table names and passes user data only as a bound parameter. Do not copy those ignores into `src/`; a new one needs a written reason (the existing ones have it in the file).
 10. **Incident data is purged after 24 hours.** `src/purge/job.py` deletes reports older than 24 hours (NFR-PRIV-01), hourly (`PURGE_CHECK_SECONDS=3600`). Old demo reports vanish. The backlog item B-13 (keep a month) conflicts with the requirement as written and needs a change request first.
 11. **Rolling back to an older tag can lock people out.** Migrations are forward-only (no down step), and passwords are upgraded from scrypt to Argon2id the next time their owner signs in (`src/auth/passwords.py`, DEF-040). Code from `v0.9.0-rc.2` verifies only scrypt hashes, so any account upgraded since then cannot sign in there. See `docs/runbook.md` section 9.
@@ -117,18 +117,20 @@ Eight items, each closed by a guard, a document or a landmine. "Closed" means th
 
 ## 8. If nobody picks this up
 
-Nothing is hosted, so nothing keeps running or costs money. The repository stays on GitHub under the owner's account; GitHub Actions and Dependabot keep running on it for as long as the repository exists. The data lives only in SQLite files on the machines of whoever ran the app, and is purged after 24 hours by design. If the project is archived, set the GitHub repository to archived and replace the first line of `README.md` with a deprecation notice naming the date and where the final release is. **Who archives it and when: Ben to confirm.**
+One free demo is hosted on PythonAnywhere (see section 3); it costs nothing and stops being served when its free period lapses, so a successor should press Extend or let it lapse on purpose. The repository stays on GitHub under the owner's account; GitHub Actions and Dependabot keep running on it for as long as the repository exists. The data lives only in SQLite files on the machines of whoever ran the app, and is purged after 24 hours by design. If the project is archived, set the GitHub repository to archived and replace the first line of `README.md` with a deprecation notice naming the date and where the final release is. 
 
 ## 9. Licence
 
 The project is under the MIT licence (`LICENSE`; ADR 0005 records the choice and the dependency licence check).
 
-**[BEN TO WRITE OR CONFIRM]** Proposed two-sentence defence, in plain words he can edit. This is a proposal by the assistant, not his statement:
 
-> I chose the MIT licence because the point of this project is to let someone else take it, change it and use it, and MIT asks only that my copyright notice stays with the code. I checked that the licences of the packages I depend on (listed in `THIRD-PARTY-NOTICES.md` once it is added) do not require me to publish under anything stricter.
 
-Both sentences must be true when he signs them. The second one depends on the notices file, which another workstream is writing; check it before confirming.
+> I chose the MIT licence because the point of this project is to let someone else take it, change it and use it, 
+and MIT asks only that my copyright notice stays with the code. 
+I checked that the licences of the packages I depend on (listed in `THIRD-PARTY-NOTICES.md`) 
+do not require me to publish under anything stricter.
+If someone finds a use for my project, I am more than willing to let them have it.
 
 ---
 
-**Maintainer of record:** Dranzer Rogue (the author) · **Handoff date:** **Ben to confirm** · **This file last verified against a real run on:** the command outputs in section 1 come from the run recorded 2026-11-23; this file as a whole has not been verified end to end by a second person.
+**Maintainer of record:** Dranzer Rogue (the author) · **This file last verified against a real run on:** the command outputs in section 1 come from the run recorded 2026-11-23; 
