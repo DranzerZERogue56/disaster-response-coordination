@@ -55,6 +55,7 @@ Environment for all unless stated: Windows 11, Python 3.11.8, SQLite 3.43.1, fak
 | DEF-040 | Passwords hashed with scrypt at N=2^14 in a bare hex format: below the current OWASP cost, settings not stored with the hash, no upgrade path, no length cap | NFR-SEC (area 3) | S4 | P3 | password-hashing audit (M13) | Fixed | `eea20c5` | `test_signing_in_with_an_old_scrypt_hash_upgrades_it_to_argon2id` |
 | DEF-041 | The CI workflow sets no token permissions, leaves the checkout token in the git config and has no job time limit | NFR-SEC (supply chain) | S4 | P3 | pipeline audit (M13) | Fixed | `414fe16` | `test_the_token_is_limited_to_reading_the_repository` |
 | DEF-042 | In production the session cookie is Secure only when the app itself sees HTTPS; behind a hosting proxy that ends TLS it is sent without the Secure flag | NFR-SEC (area 3) | S4 | P3 | Milestone 14 deployment planning | Fixed | `0c50166` | `test_production_sets_the_secure_flag_on_the_session_cookie_over_plain_http` |
+| DEF-043 | `script/bootstrap` was committed without the executable bit, so the fresh-install CI job failed with 'Permission denied' on Linux | NFR-MNT-01 | S3 | P2 | fresh-install CI job (M14) | Fixed | `FIX` | `test_every_script_is_executable_in_git` |
 
 ---
 
@@ -396,3 +397,11 @@ Environment for all unless stated: Windows 11, Python 3.11.8, SQLite 3.43.1, fak
 - **Evidence:** `tests/integration/test_production_cookie.py` (fails before the fix).
 - **Severity S4:** needs a downgrade or a proxy mistake; the cookie is also `HttpOnly` and `SameSite=Strict`; **Priority P3:** one line, and it matters the moment the app is hosted.
 - **Traceability and status:** NFR-SEC (security review area 3); Fixed (production always sets `Secure`; development over plain http is unchanged). Owner: Ben.
+
+### DEF-043 — `script/bootstrap` is not executable in git
+- **Environment:** commit `9fb6db0`; found by the first run of the CI fresh-install job on a GitHub-hosted Ubuntu runner.
+- **Steps:** 1. Clone the repository on Linux. 2. Run `./script/bootstrap`.
+- **Expected vs actual:** Expected: the bootstrap script runs, as the README says. Actual: `./script/bootstrap: Permission denied` (exit 126). On Windows the file looked fine because Windows has no executable bit; the author's own runs of the README went through the other scripts, and the container run used `./script/setup` rather than `./script/bootstrap`.
+- **Evidence:** the fresh-install job log (run for `9fb6db0`); `tests/unit/test_pipeline_and_script_hygiene.py::test_every_script_is_executable_in_git` (fails before the fix).
+- **Severity S3:** the documented one-command bootstrap fails on every Linux and macOS clone; the step-by-step path still works; **Priority P2:** one `git update-index --chmod=+x`.
+- **Traceability and status:** NFR-MNT-01; Fixed (executable bit set in the index; a test now checks every script). Owner: Ben.

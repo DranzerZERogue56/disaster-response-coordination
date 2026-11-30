@@ -236,3 +236,13 @@ def test_fresh_install_job_clones_a_commit_that_a_plain_clone_can_fetch():
     assert re.search(
         r"REPO:\s*\$\{\{\s*github\.event\.pull_request\.head\.repo\.full_name\s*\|\|\s*github\.repository\s*\}\}", env
     )
+
+
+@pytest.mark.defect("DEF-043")
+def test_every_script_is_executable_in_git():
+    """A script that is not executable in the git index fails with 'Permission denied' on a Linux checkout."""
+    listing = subprocess.run(["git", "ls-files", "-s", "script"], cwd=ROOT, capture_output=True, text=True, check=False)  # noqa: S607
+    if listing.returncode != 0 or not listing.stdout.strip():
+        pytest.skip("not a git checkout")
+    not_executable = [line.split("\t")[1] for line in listing.stdout.splitlines() if not line.startswith("100755")]
+    assert not_executable == []
