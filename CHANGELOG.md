@@ -39,9 +39,9 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). Ids in p
 
 History before this file's first release section: tag `milestone-3` (2026-09-13), tag `v0.1.0-skeleton` (2026-10-25, the walking skeleton), tag `iteration-1` (2026-11-01, Milestone 10: classify and propose, unit registry, decide proposal, notify responder, intake, override, web UI; migrations 0001 to 0003; CR-001, CR-002; defects DEF-001 to DEF-007 were found and fixed inside that tag). Everything below is after `iteration-1`.
 
-## [1.0.0] - UNRELEASED
+## [1.0.0] - 2026-11-29
 
-Date to be set when the tag `v1.0.0` exists (a person sets it; this entry is a draft until then). Everything after `0.9.0-rc.2` is in this release; the same changes, in more detail, are in the `[Unreleased]` section below, and rc.1 and rc.2 sections stay as they were. Numbers come from `docs/test-results.md` (last full run recorded there: commit `13ea623`, 929 passed, line coverage 96.26%, verified Must requirements 29 of 31, regression proof 43 of 43); the 1.0.0 run is to be recorded at release time.
+Everything after `0.9.0-rc.2` is in this release; the same changes, in more detail, are in the `[Unreleased]` section below, and rc.1 and rc.2 sections stay as they were. Numbers come from `docs/test-results.md` (last full run recorded there: commit `4eef905`, 936 passed, line coverage 96.26%, verified Must requirements 29 of 31, regression proof 44 of 44); the 1.0.0 run is to be recorded at release time.
 
 ### Added
 - Release workflow: pushing a tag that starts with `v` re-runs lint, tests and build, refuses a lightweight tag, refuses missing or draft release notes, and publishes a GitHub release with a source archive and its SHA-256 checksum (`.github/workflows/release.yml`, `docs/release-checklist.md`; hygiene tests guard that only the release job holds `contents: write`).
