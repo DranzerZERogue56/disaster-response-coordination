@@ -50,7 +50,7 @@ If the site itself does not load (host down or hotspot dead): do not retry; play
 
 ## Known risks specific to this demo
 
-- **The four-minute clock.** The seed command makes each held proposal reserve its unit for four minutes. If steps 2 to 5 take longer than that after the seed, the held proposals disappear. Rehearsals must show the real time from the seed to step 5; the budget above gives 3:10 of steps (70 + 50 + 50 + 60 minus the seeding time).
+- **The four-minute clock.** The seed command makes each held proposal reserve its unit for four minutes. If steps 2 to 5 take longer than that after the seed, the held proposals disappear. The scripted time from the seed command to the end of step 5 is 70 + 50 + 50 + 60 = 230 seconds (3:50), which leaves only about 10 seconds before the four minutes end. Rehearsals must show the real time from the seed to step 5; if it is tight, shorten steps 2 and 3 or move step 5 up, and note the change in `rehearsal-notes.md`.
 - **The free host.** The hosted site is a free account that can be slow, and a free app expires after about a month unless extended.
 - **The phone code.** The code changes every 30 seconds and a used code is refused; the next code works. The phone clock must be correct.
 - **Not yet verified on the host:** the seed tool on the PythonAnywhere site, the snapshot reset, and the timing of all of it. These are rehearsal items.
