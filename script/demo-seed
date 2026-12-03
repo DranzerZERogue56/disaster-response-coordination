@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Load the fixed demo reports (three held for a person, one approved automatically): ./script/demo-seed [database-path]
+# Run it as the live demo starts: each held proposal keeps its unit for only 4 minutes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source script/common.sh
+"$PYTHON" tools/demo_seed.py "$@"
