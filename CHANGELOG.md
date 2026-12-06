@@ -86,6 +86,10 @@ Everything after `0.9.0-rc.2` is in this release; the same changes, in more deta
 
 ## [Unreleased]
 
+### Milestone 15 (presentation case; documentation and tooling, no product change)
+- `docs/presentation/`: run sheet (29:00, questions 3:00, demo 6:00, 18 slides), one-liner, not-done list, demo script with real expected results, Q&A prep, evidence sources, deck outline and `deck.pdf` built from `deck-src/` by `tools/build_deck.py`; rehearsal files are empty until the rehearsals happen.
+- `tools/demo_seed.py` and `./script/demo-seed` (the fixed reports for the live demo; four tests), `tools/make_deck_screens.py`, `tools/build_deck.py`, `tools/pace.py` (the course's rehearsal pace report).
+
 ### Security (Python audit, 2026-11-18)
 - Deeply nested JSON bodies no longer crash routes with HTTP 500 (NFR-REL-01, DEF-033); a lone surrogate character in text is refused with HTTP 400 (DEF-034); the model client's thinking-block stripper is linear, not quadratic (DEF-035). See `docs/python-vulnerability-audit.md`.
 - Flask web layer: only `localhost` and `127.0.0.1` Host names are served (DEF-036); `Cache-Control: no-store` on pages and data (DEF-037); request bodies over 1 MiB are refused with 413 (DEF-038); the console shows at most 200 waiting proposals (DEF-039). Ruff now runs the security (`S`) and bugbear (`B`) rules. See `docs/flask-template-audit.md`.

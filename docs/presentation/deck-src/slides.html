@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Disaster Response Coordination: capstone talk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Numbers in {{double braces}} come from numbers.json; tools/build_deck.py fills them in. Sources for every slide: deck-outline.md. -->
+
+<!-- 1 -->
+<section class="slide" id="s1">
+  <h1>Disaster Response Coordination</h1>
+  <p class="big accent">Decision support for an emergency dispatcher</p>
+  <p class="sub">Dranzer Rogue &middot; CSC 4950 Capstone Project &middot; December 2026</p>
+  <p class="sub">Release v1.0.0</p>
+  <div class="num">1</div>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="s2">
+  <h2>What it does</h2>
+  <p class="big">This helps an emergency dispatcher choose which crew to send to each report, and nothing is sent until the dispatcher says yes.</p>
+  <div class="num">2</div>
+</section>
+
+<!-- 3 -->
+<section class="slide" id="s3">
+  <h2>The user and the problem</h2>
+  <div class="card"><span class="label">Who:</span> a dispatcher at a small emergency desk</div>
+  <div class="card"><span class="label">Problem:</span> reports pile up and crews get double-booked</div>
+  <div class="card"><span class="label">Real users so far:</span> me, my tester, this committee</div>
+  <div class="num">3</div>
+</section>
+
+<!-- 4 -->
+<section class="slide" id="s4">
+  <h2>Scope</h2>
+  <p class="big"><span class="accent">31</span> Must requirements</p>
+  <p class="big"><span class="ok">29</span> verified</p>
+  <p class="big"><span class="warn">2</span> not verified: both need a GPU I did not have</p>
+  <div class="num">4</div>
+</section>
+
+<!-- 5 -->
+<section class="slide" id="s5">
+  <h2>Architecture: one safety rule, enforced twice</h2>
+  <svg viewBox="0 0 1280 520" width="100%" height="5.2in" role="img" aria-label="Component diagram: a dispatcher's browser and field reports enter through the web UI and intake; classify and propose passes a proposal to decide, which uses the unit registry and records a notification; everything is stored in SQLite, which also enforces the rules.">
+    <defs>
+      <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#7dd3fc"/></marker>
+    </defs>
+    <g fill="#131c2f" stroke="#7dd3fc" stroke-width="3">
+      <rect x="10" y="20" width="250" height="100" rx="14"/>
+      <rect x="330" y="20" width="250" height="100" rx="14"/>
+      <rect x="650" y="20" width="250" height="100" rx="14"/>
+      <rect x="970" y="20" width="290" height="100" rx="14"/>
+      <rect x="970" y="190" width="290" height="100" rx="14" stroke="#fbbf24"/>
+      <rect x="650" y="190" width="250" height="100" rx="14"/>
+      <rect x="330" y="190" width="250" height="100" rx="14"/>
+      <rect x="10" y="390" width="1250" height="110" rx="14" stroke="#86efac"/>
+    </g>
+    <g fill="#e8eef7" font-size="40" text-anchor="middle">
+      <text x="135" y="82">Browser</text>
+      <text x="455" y="82">Web UI</text>
+      <text x="775" y="82">Intake</text>
+      <text x="1115" y="82">Classify</text>
+      <text x="1115" y="252" fill="#fbbf24">Decide</text>
+      <text x="775" y="252">Unit registry</text>
+      <text x="455" y="252">Notify</text>
+      <text x="635" y="462" fill="#86efac">SQLite: stores everything, enforces the rules</text>
+    </g>
+    <g stroke="#7dd3fc" stroke-width="4" fill="none" marker-end="url(#arrow)">
+      <line x1="260" y1="70" x2="326" y2="70"/>
+      <line x1="580" y1="70" x2="646" y2="70"/>
+      <line x1="900" y1="70" x2="966" y2="70"/>
+      <line x1="1115" y1="120" x2="1115" y2="186"/>
+      <line x1="970" y1="240" x2="904" y2="240"/>
+      <line x1="650" y1="240" x2="584" y2="240"/>
+    </g>
+    <g stroke="#86efac" stroke-width="4" fill="none" marker-end="url(#arrow)">
+      <line x1="1115" y1="290" x2="1115" y2="386"/>
+    </g>
+  </svg>
+  <div class="num">5</div>
+</section>
+
+<!-- 6 -->
+<section class="slide" id="s6">
+  <h2>Decision 1: ADR 0002, the data store</h2>
+  <div class="card"><span class="label">Chose:</span> SQLite. <span class="label">Rejected:</span> PostgreSQL.</div>
+  <div class="card"><span class="label">Deciding constraint:</span> a clean install with no server, in under five minutes.</div>
+  <div class="card"><span class="label">Cost:</span> one writer at a time, and 11 database triggers to rebuild if I move.</div>
+  <div class="num">6</div>
+</section>
+
+<!-- 7 -->
+<section class="slide" id="s7">
+  <h2>Decision 2: ADR 0008, the sign-in</h2>
+  <div class="card"><span class="label">Chose:</span> a password plus a phone code. <span class="label">Rejected:</span> a password alone, and texted or emailed codes.</div>
+  <div class="card"><span class="label">Deciding constraint:</span> no outside services, so it works offline.</div>
+  <div class="card"><span class="label">Cost:</span> a phone and a one-time setup, and no HTTPS yet.</div>
+  <div class="num">7</div>
+</section>
+
+<!-- 8 -->
+<section class="slide" id="s8" style="background:#000">
+  <img class="full-shot" style="opacity:0.22" src="img/console-waiting.png" alt="The dispatcher console with three proposals waiting for a decision">
+  <div class="over" style="background:rgba(0,0,0,0.72);padding:0.3in 0.4in;border-radius:0.12in;display:inline-block">
+    <h1>Live demo</h1>
+    <p class="big accent">drazer886.pythonanywhere.com</p>
+    <p class="sub">Six steps. A recording is ready.</p>
+  </div>
+  <div class="num">8</div>
+</section>
+
+<!-- 9 -->
+<section class="slide" id="s9">
+  <h2>Evidence 1: the tests</h2>
+  <ul>
+    <li><span class="accent">{{TESTS}}</span> tests passing, {{COVERAGE}}% line coverage</li>
+    <li><span class="ok">29 of 31</span> Must requirements verified</li>
+    <li>Every fixed defect has a test that failed first</li>
+    <li>CI: {{CI_LINE}}</li>
+    <li class="warn">Not tested: the two GPU Musts, real notifications, and the keyboard check was self-reported</li>
+  </ul>
+  <p class="src">Source: docs/test-results.md, {{TESTS_DATE}}</p>
+  <div class="num">9</div>
+</section>
+
+<!-- 10 -->
+<section class="slide" id="s10">
+  <h2>Evidence 2: the defects</h2>
+  <table class="nums">
+    <tr><th>Logged</th><th>Fixed</th><th>Open</th><th>Will not fix</th></tr>
+    <tr><td>44</td><td>40</td><td>3</td><td>1</td></tr>
+  </table>
+  <table class="nums" style="margin-top:0.2in">
+    <tr><th>Severity</th><th>S2</th><th>S3</th><th>S4</th></tr>
+    <tr><td>All 44</td><td>11</td><td>21</td><td>12</td></tr>
+  </table>
+  <p style="margin-top:0.25in"><span class="warn">Worst open:</span> DEF-017, nothing is sent to a responder.</p>
+  <p class="src">Source: docs/defect-log.md, 2026-12-06</p>
+  <div class="num">10</div>
+</section>
+
+<!-- 11 -->
+<section class="slide" id="s11">
+  <h2>Evidence 3: a measured number</h2>
+  <p class="big">A dead node is detected in <span class="ok">21 seconds</span>. The target was 30.</p>
+  <p>Method: 20 real processes killed together; p95 20.99 s.</p>
+  <p class="src">Source: docs/performance.md, measured 2026-11-15 on my laptop (NFR-REL-01)</p>
+  <div class="num">11</div>
+</section>
+
+<!-- 12 -->
+<section class="slide" id="s12">
+  <h2>What did not get done</h2>
+  <table>
+    <tr><th>ID</th><th>Blocker</th><th class="h">Hours</th></tr>
+    <tr><td>FR-ALERT-01</td><td>No channel chosen, no acknowledgement design</td><td class="h">8 to 16</td></tr>
+    <tr><td>FR-INFER-02, NFR-PERF-01</td><td>Needed a 24 GB GPU I did not have</td><td class="h">4 to 8</td></tr>
+    <tr><td>DEF-032</td><td>Field callers cannot sign in; no key design</td><td class="h">4 to 8</td></tr>
+  </table>
+  <p class="src">Source: docs/presentation/not-done.md (hour figures are my estimates)</p>
+  <div class="num">12</div>
+</section>
+
+<!-- 13 -->
+<section class="slide" id="s13">
+  <h2>Lesson: a hard rule beats a promise</h2>
+  <p class="big">The database refuses an unsafe assignment, even if my code is wrong.</p>
+  <p class="sub">Next 240 hours: put more rules where code cannot skip them.</p>
+  <div class="num">13</div>
+</section>
+
+<!-- 14 -->
+<section class="slide" id="s14">
+  <h1>Questions</h1>
+  <p class="big accent">github.com/DranzerZERogue56/disaster-response-coordination</p>
+  <p class="sub">Release v1.0.0 &middot; demo: drazer886.pythonanywhere.com</p>
+  <div class="num">14</div>
+</section>
+
+<!-- 15 back-pocket -->
+<section class="slide" id="s15">
+  <h2>Back-pocket: the safety rule</h2>
+  <ul>
+    <li>A person decides if confidence is under 75 (85 for a real model)</li>
+    <li>or if the incident is Severe or Critical</li>
+    <li>Only then can a unit be dispatched without a person</li>
+  </ul>
+  <p class="src">Source: FR-AGENT-03, src/decide_proposal/service.py, DEF-029</p>
+  <div class="num">15</div>
+</section>
+
+<!-- 16 back-pocket -->
+<section class="slide" id="s16">
+  <h2>Back-pocket: rules the database enforces</h2>
+  <ul>
+    <li>A unit is assigned only if its proposal is approved</li>
+    <li>Override, tiebreak and sign-in logs cannot be edited</li>
+  </ul>
+  <img class="shot" style="margin-top:0.2in;max-height:3.1in;object-fit:cover;object-position:top" src="img/console-refused.png" alt="Console banner: Unit 1 is assigned. Choose a different unit.">
+  <p class="src">Source: migrations/*.sql, docs/architecture.md section 0</p>
+  <div class="num">16</div>
+</section>
+
+<!-- 17 back-pocket -->
+<section class="slide" id="s17">
+  <h2>Back-pocket: security work</h2>
+  <ul>
+    <li>Audits of Python, Flask, passwords (Argon2id) and CI</li>
+    <li>Every fixed defect has a test that failed first</li>
+    <li>Secret scan of the whole git history in CI</li>
+  </ul>
+  <p class="src">Source: docs/security-review.md, docs/regression-proof.md</p>
+  <div class="num">17</div>
+</section>
+
+<!-- 18 back-pocket -->
+<section class="slide" id="s18">
+  <h2>Back-pocket: proven elsewhere</h2>
+  <ul>
+    <li>Bare container: clone to a healthy app in 15 s after installing git and Python</li>
+    <li>GitHub runner: bootstrap in 7 s</li>
+    <li>Rollback to the older tag rehearsed: 6 s</li>
+  </ul>
+  <p class="src">Source: docs/deployment.md, docs/evidence/m14-container-proof-and-rollback.md</p>
+  <div class="num">18</div>
+</section>
+
+</body>
+</html>

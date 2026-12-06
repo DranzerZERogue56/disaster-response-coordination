@@ -1,0 +1,38 @@
+/* Deck style: dark theme, large type. Body text is never below 24 pt (the milestone rule); only the slide number is smaller. */
+@page { size: 13.333in 7.5in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #0b1220; }
+body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #e8eef7; font-size: 28pt; line-height: 1.25; }
+
+.slide { width: 13.333in; height: 7.5in; padding: 0.55in 0.75in 0.5in 0.75in; page-break-after: always; position: relative; overflow: hidden; background: #0b1220; }
+.slide:last-child { page-break-after: auto; }
+.num { position: absolute; right: 0.4in; bottom: 0.25in; font-size: 14pt; color: #6b7a90; }
+
+h1 { font-size: 54pt; margin: 0 0 0.2in 0; line-height: 1.1; color: #ffffff; }
+h2 { font-size: 40pt; margin: 0 0 0.3in 0; color: #7dd3fc; line-height: 1.15; }
+p { margin: 0 0 0.18in 0; }
+.sub { color: #b8c4d6; }
+.big { font-size: 44pt; line-height: 1.2; color: #ffffff; }
+.accent { color: #7dd3fc; }
+.warn { color: #fbbf24; }
+.ok { color: #86efac; }
+.src { position: absolute; left: 0.75in; bottom: 0.32in; font-size: 24pt; color: #9fb0c7; max-width: 11.4in; }
+
+ul { margin: 0; padding-left: 0.35in; }
+li { margin-bottom: 0.14in; }
+table { border-collapse: collapse; width: 100%; font-size: 26pt; }
+th, td { text-align: left; padding: 0.08in 0.18in; border-bottom: 1px solid #263349; vertical-align: top; }
+th { color: #7dd3fc; font-weight: 600; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+
+.row { display: flex; gap: 0.5in; }
+.col { flex: 1; }
+.card { background: #131c2f; border: 1px solid #263349; border-radius: 0.12in; padding: 0.22in 0.3in; margin-bottom: 0.2in; }
+.label { color: #7dd3fc; font-weight: 600; }
+img.shot { width: 100%; border: 1px solid #263349; border-radius: 0.08in; }
+.full-shot { position: absolute; left: 0; top: 0; width: 13.333in; height: 7.5in; object-fit: cover; opacity: 0.35; }
+.over { position: relative; z-index: 2; }
+svg text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+
+table.nums th, table.nums td { text-align: center; }
+th.h, td.h { text-align: right; white-space: nowrap; width: 2in; }
