@@ -4,11 +4,11 @@ The record of the last full run, written by `python tools/write_test_results.py`
 
 | Item | Value |
 |---|---|
-| Commit tested | `4eef905` |
-| Date | 2026-11-30 04:23 UTC |
+| Commit tested | `004db90` |
+| Date | 2026-12-06 13:35 UTC |
 | Command | `./script/test` (equivalent: `python -m pytest --cov=src --cov-report=term-missing:skip-covered --cov-fail-under=90`) |
-| Result | 936 passed |
-| Duration | 543.29 s |
+| Result | 944 passed |
+| Duration | 484.42 s |
 | Plan | `docs/test-plan.md` v1.0 |
 
 ## The four coverage numbers (`tools/coverage_report.py` on `docs/traceability.csv`)
@@ -34,7 +34,7 @@ A requirement is *verified* only if every one of its acceptance criteria has at 
 | 0 open defects at severity S1 or S2 | MET | open: none |
 | Every open S3/S4 defect has a documented workaround | MET | all documented |
 | Every fixed defect has a regression test that fails on the pre-fix commit | MET | Result: 44 of 44 fixed defects proven |
-| The suite runs from one command (`./script/test`) and passes | MET | 936 passed; CI: the latest completed CI run on GitHub is on commit `5bedc90` with result **success** |
+| The suite runs from one command (`./script/test`) and passes | MET | 944 passed; CI: the latest completed CI run on GitHub is on commit `f0b50af` with result **success** |
 | Line coverage of src/ at least 90% | MET | 96.26% |
 
 ### Misses, annotated (not edited away)
@@ -59,4 +59,4 @@ A requirement is *verified* only if every one of its acceptance criteria has at 
 
 - The classifier is a rules-based fake. Nothing here says a real language model will classify correctly or fast enough (`docs/measurements.md`).
 - Several "fails before the fix" proofs for the older defects are collection errors because the fixed feature did not exist yet; for DEF-009 to DEF-012 the hostile-data cases give the assertion-level proof (see `docs/regression-proof.md`).
-- CI on the final pushed commit is checked after pushing: the latest completed CI run on GitHub is on commit `5bedc90` with result **success**.
+- CI on the final pushed commit is checked after pushing: the latest completed CI run on GitHub is on commit `f0b50af` with result **success**.
