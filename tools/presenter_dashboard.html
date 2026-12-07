@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenter backboard</title>
+<style>
+ :root { color-scheme: dark; }
+ * { box-sizing: border-box; }
+ body { margin:0; font-family: "Segoe UI", Arial, sans-serif; background:#0b1220; color:#e8eef7; }
+ header { display:flex; gap:20px; align-items:center; padding:8px 16px; background:#101a2e; border-bottom:1px solid #263349; flex-wrap:wrap; }
+ header h1 { font-size:18px; margin:0; color:#7dd3fc; }
+ .clock { font-size:26px; font-variant-numeric:tabular-nums; }
+ .muted { color:#9fb0c7; } .ok { color:#86efac; } .warn { color:#fbbf24; } .bad { color:#f87171; }
+ button { font:inherit; padding:7px 14px; border-radius:8px; border:1px solid #38bdf8; background:#0f2740; color:#e8eef7; cursor:pointer; }
+ button.primary { background:#0369a1; } button:disabled { opacity:.4; cursor:default; }
+ label { font-size:14px; }
+ main { display:grid; grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr); gap:14px; padding:12px 14px; height: calc(100vh - 62px); }
+ #left { min-width:0; display:flex; flex-direction:column; gap:8px; }
+ #stage { position:relative; width:100%; background:#000; border:1px solid #263349; border-radius:6px; overflow:hidden; flex:0 0 auto; }
+ #frame { position:absolute; left:0; top:0; width:1280px; height:720px; border:0; transform-origin: 0 0; background:#0b1220; }
+ #strip { display:flex; gap:4px; flex-wrap:wrap; }
+ #strip button { padding:3px 9px; font-size:13px; }
+ #strip button.cur { background:#0369a1; border-color:#e8eef7; }
+ #strip button.bp { border-style:dashed; }
+ #notes { overflow:auto; padding-right:6px; }
+ #notes h2 { font-size:19px; margin:0 0 6px 0; color:#7dd3fc; }
+ #notes h3 { font-size:14px; margin:12px 0 4px 0; color:#9fb0c7; text-transform:uppercase; letter-spacing:.04em; }
+ .key { font-size:21px; line-height:1.3; color:#fff; background:#12223a; border-left:5px solid #7dd3fc; padding:10px 14px; border-radius:6px; }
+ .tag { display:inline-block; padding:0 8px; border-radius:10px; font-size:12px; border:1px solid #38bdf8; margin-left:6px; }
+ ul { margin:4px 0; padding-left:20px; } li { margin-bottom:5px; font-size:16px; }
+ table { border-collapse:collapse; width:100%; font-size:14px; } th,td { text-align:left; padding:4px 6px; border-bottom:1px solid #263349; vertical-align:top; } th { color:#7dd3fc; }
+ .reveal { color:#7dd3fc; cursor:pointer; } .answer { display:none; } .answer.show { display:table-row; }
+ .over { background:#3b1d1d; border:1px solid #f87171; border-radius:6px; padding:8px 12px; margin:8px 0; }
+ .src { font-size:13px; color:#9fb0c7; }
+ input[type=text] { width:100%; background:#0f1a2e; color:#e8eef7; border:1px solid #263349; border-radius:6px; padding:5px; font:inherit; }
+ .rec { color:#f87171; font-weight:600; }
+</style></head><body>
+<header>
+  <h1>Presenter backboard</h1>
+  <div><span class="muted">Pass</span> <b id="passNo">1</b></div>
+  <div><span class="muted">Total</span> <span id="total" class="clock">0:00</span><span class="muted"> / <span id="planTotal"></span></span></div>
+  <div><span class="muted">Section</span> <span id="secClock" class="clock">0:00</span><span class="muted"> / <span id="secPlan">-</span></span></div>
+  <div><span class="muted">Slide</span> <span id="slClock" class="clock">0:00</span><span class="muted"> / <span id="slPlan">-</span></span></div>
+  <label><input type="checkbox" id="recBox" checked> record the stage and my voice</label>
+  <button id="start" class="primary">Start pass (S)</button>
+  <button id="finish" disabled>Finish now</button>
+  <button id="discard" disabled>Discard (Esc)</button>
+  <span id="status" class="muted"></span>
+</header>
+<main>
+  <div id="left">
+    <div id="stage"><iframe id="frame" title="slide" src="about:blank"></iframe></div>
+    <div id="strip"></div>
+    <div class="muted" style="font-size:13px">Space or Right arrow: next slide &middot; Backspace or Left arrow: previous &middot; the recording shows only the stage above</div>
+  </div>
+  <div id="notes"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t == null ? '' : t).replace(/\*\*/g, '').replace(/`/g, '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const fmt = (s) => { s = Math.max(0, s); return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`; };
+let plan, slides, idx = 0, run = null, rec = null, timer = null;
+const secOf = (n) => plan.sections.find(s => s.n === n);
+
+async function load() {
+  plan = await (await fetch('/api/plan')).json();
+  slides = plan.slides.slice().sort((a, b) => a.n - b.n);
+  $('passNo').textContent = plan.nextPass; $('planTotal').textContent = fmt(plan.totalPlanned * 60);
+  show(0); fit();
+}
+function fit() { const w = $('stage').clientWidth; $('frame').style.transform = `scale(${w/1280})`; $('stage').style.height = (w*9/16) + 'px'; }
+window.addEventListener('resize', fit);
+
+function show(i) {
+  if (i < 0 || i >= slides.length) return;
+  idx = i; const s = slides[i];
+  $('frame').src = '/slide/' + s.n;
+  if (run && !run.finished && s.n <= plan.lastPassSlide && s.section) {
+    const now = performance.now()/1000;
+    if (!(s.section in run.secEnter)) run.secEnter[s.section] = now;
+    run.curSection = s.section;
+    run.slideEnter = now;
+  }
+  renderStrip(); renderNotes();
+}
+function renderStrip() {
+  $('strip').innerHTML = slides.map((s, i) => `<button data-i="${i}" class="${i===idx?'cur':''} ${s.n>plan.lastPassSlide?'bp':''}" title="${esc(s.says)}">${s.n>plan.lastPassSlide?'BP '+s.n:s.n}</button>`).join('');
+  document.querySelectorAll('#strip button').forEach(b => b.onclick = () => show(+b.dataset.i));
+}
+function renderNotes() {
+  if (run && run.finished) return renderFinish();
+  const s = slides[idx], sec = secOf(s.section) || secOf(10);
+  let h = `<h2>Slide ${s.n}: ${esc(sec ? sec.n + '. ' + sec.name : 'Back-pocket')}<span class="tag">${sec ? sec.planned + ' min' : ''}</span><span class="tag">${s.plannedSec ? 'slide target ' + fmt(s.plannedSec) : 'back-pocket'}</span><span class="tag">${sec ? esc(sec.behind) + ' if behind' : ''}</span></h2>`;
+  if (sec) h += `<div class="muted">Say this even if you are behind:</div><div class="key">${esc(sec.key)}</div>`;
+  h += `<div id="overBox"></div>`;
+  h += `<h3>On this slide</h3><div>${esc(s.says)}</div><h3>What to cover</h3><div>${esc(s.words)}</div>`;
+  h += `<h3>Extra details to talk about</h3>` + (s.points.length ? `<ul>${s.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : `<div class="muted">No talking points written for this slide yet (docs/presentation/talking-points.md).</div>`);
+  h += `<div class="src">Source: ${esc(s.source)}</div>`;
+  if (s.n === 8 && sec && sec.steps.length) h += `<h3>The six demo steps</h3><table><tr><th>#</th><th>Do</th><th>Expect</th><th>Sec</th><th>For</th></tr>${sec.steps.map(t => `<tr><td>${esc(t.n)}</td><td>${esc(t.do)}</td><td>${esc(t.expect)}</td><td>${esc(t.sec)}</td><td>${esc(t.req)}</td></tr>`).join('')}</table>`;
+  if (s.n === 14 && sec && sec.qa.length) h += `<h3>The ten questions (click for the draft answer)</h3><table>${sec.qa.map((q, i) => `<tr class="q" data-q="${i}"><td>${esc(q.n)}</td><td class="reveal">${esc(q.q)}</td><td>${esc(q.pointer)}</td></tr><tr class="answer" id="a${i}"><td></td><td colspan="2"><b>Answer:</b> ${esc(q.a)}</td></tr>`).join('')}</table>`;
+  const nxt = slides[idx + 1];
+  if (nxt) h += `<h3>Next</h3><div class="muted">Slide ${nxt.n}: ${esc(nxt.says)}</div>`;
+  $('notes').innerHTML = h;
+  document.querySelectorAll('tr.q').forEach(el => el.onclick = () => $('a' + el.dataset.q).classList.toggle('show'));
+}
+function tick() {
+  if (!run || run.finished) return;
+  const now = performance.now()/1000;
+  $('total').textContent = fmt(now - run.t0);
+  const sec = secOf(run.curSection), secT = now - (run.secEnter[run.curSection] || now), slT = now - run.slideEnter, s = slides[idx];
+  $('secClock').textContent = fmt(secT); $('secPlan').textContent = sec ? fmt(sec.planned * 60) : '-';
+  $('slClock').textContent = fmt(slT); $('slPlan').textContent = s.plannedSec ? fmt(s.plannedSec) : '-';
+  const klass = (t, p) => 'clock ' + (t > p * 1.25 ? 'bad' : t > p ? 'warn' : 'ok');
+  if (sec) $('secClock').className = klass(secT, sec.planned * 60);
+  if (s.plannedSec) $('slClock').className = klass(slT, s.plannedSec);
+  const box = $('overBox');
+  if (box && sec && secT > sec.planned * 60) box.innerHTML = `<div class="over"><b>Over this section's time by ${fmt(secT - sec.planned*60)}.</b> If you are behind, cut in this order:<ol>${plan.cutOrder.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>`;
+  else if (box) box.innerHTML = '';
+}
+
+async function startRecording() {
+  const display = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' });
+  const vt = display.getVideoTracks()[0]; let cropped = false;
+  if (window.CropTarget && vt.cropTo) { await vt.cropTo(await CropTarget.fromElement($('stage'))); cropped = true; }
+  if (!cropped && !confirm('This browser cannot crop to the slide stage. Record the WHOLE tab, including the notes? Cancel starts the pass without recording.')) { display.getTracks().forEach(t => t.stop()); throw new Error('declined'); }
+  const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const stream = new MediaStream([vt, ...mic.getAudioTracks()]);
+  const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+  const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 500000, audioBitsPerSecond: 64000 });
+  const chunks = []; mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  mr.start(2000);
+  return { mr, chunks, tracks: [...display.getTracks(), ...mic.getTracks()], cropped, blob: null };
+}
+function stopRecording(r) {
+  return new Promise(res => { r.mr.onstop = () => { r.tracks.forEach(t => t.stop()); r.blob = new Blob(r.chunks, { type: 'video/webm' }); res(r.blob); }; r.mr.stop(); });
+}
+
+async function start() {
+  $('start').disabled = true; $('status').textContent = '';
+  rec = null;
+  if ($('recBox').checked) {
+    try { rec = await startRecording(); $('status').innerHTML = `<span class="rec">&#9679; recording ${rec.cropped ? 'the stage only' : 'the whole tab'} and your voice</span>`; }
+    catch (e) { $('status').textContent = 'Not recording (' + (e.message || e.name) + '). The pass will time you only.'; }
+  }
+  const now = performance.now()/1000;
+  run = { pass: plan.nextPass, t0: now, secEnter: {}, curSection: 1, slideEnter: now, finished: false };
+  $('finish').disabled = false; $('discard').disabled = false;
+  clearInterval(timer); timer = setInterval(tick, 250);
+  show(0);
+}
+function next() { if (run && !run.finished && slides[idx].n >= plan.lastPassSlide) return finish(); show(idx + 1); }
+function prev() { show(idx - 1); }
+async function finish() {
+  if (!run || run.finished) return;
+  const end = performance.now()/1000; clearInterval(timer);
+  const entered = plan.sections.filter(s => s.n in run.secEnter);
+  run.rows = plan.sections.map(s => {
+    if (!(s.n in run.secEnter)) return { section: s.name, planned: s.planned, actual: 0 };
+    const later = entered.filter(x => x.n > s.n).map(x => run.secEnter[x.n]);
+    return { section: s.name, planned: s.planned, actual: (later.length ? Math.min(...later) : end) - run.secEnter[s.n] };
+  });
+  run.seconds = end - run.t0; run.finished = true;
+  $('finish').disabled = true;
+  if (rec) { $('status').textContent = 'Finishing the recording...'; await stopRecording(rec); $('status').textContent = ''; }
+  renderFinish();
+}
+function renderFinish() {
+  const total = run.rows.reduce((a, r) => a + r.actual, 0);
+  $('notes').innerHTML = `<h2>Pass ${run.pass} finished</h2><p>Total ${fmt(total)} against ${fmt(plan.totalPlanned*60)} planned${rec && rec.blob ? `; recording ${(rec.blob.size/1048576).toFixed(1)} MB` : '; no recording'}. Add a note per section if you want, then save.</p><table><tr><th>Section</th><th>Plan</th><th>Actual</th><th>Note</th></tr>${run.rows.map((r, i) => { const o = r.actual/60 > r.planned*1.25, w = r.actual/60 > r.planned; return `<tr><td>${esc(r.section)}</td><td>${r.planned} min</td><td class="${o?'bad':w?'warn':'ok'}">${fmt(r.actual)}</td><td><input type="text" id="note${i}" placeholder="what happened, what to cut"></td></tr>`; }).join('')}</table><p><button class="primary" id="save">Save the log and the recording</button> <button id="drop">Discard this pass</button></p><div id="saved"></div>`;
+  $('save').onclick = save; $('drop').onclick = discard;
+}
+async function save() {
+  $('save').disabled = true;
+  const rows = run.rows.map((r, i) => ({ section: r.section, planned: r.planned, actual: r.actual/60, note: ($('note'+i) || {}).value || '' }));
+  const res = await (await fetch('/api/pass', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: run.pass, rows }) })).json();
+  let out = res.ok ? `<p class="ok">Saved ${res.rows} rows to rehearsal-log.csv as pass ${res.pass}.</p>` : '<p class="bad">Saving the log failed.</p>';
+  if (rec && rec.blob) {
+    const r2 = await (await fetch(`/api/recording?pass=${run.pass}&seconds=${Math.round(run.seconds)}`, { method: 'POST', headers: { 'Content-Type': 'video/webm' }, body: rec.blob })).json();
+    out += r2.ok ? `<p class="ok">Recording saved (${r2.megabytes} MB):<br>${r2.files.map(f => esc(f)).join('<br>')}</p>` : '<p class="bad">Saving the recording failed.</p>';
+  }
+  $('saved').innerHTML = out; $('start').disabled = false; run = null; rec = null; await refreshPass();
+}
+async function refreshPass() { const p = await (await fetch('/api/plan')).json(); plan.nextPass = p.nextPass; $('passNo').textContent = p.nextPass; }
+function discard() {
+  if (rec && !rec.blob) { try { rec.mr.stop(); rec.tracks.forEach(t => t.stop()); } catch (e) {} }
+  clearInterval(timer); run = null; rec = null;
+  $('start').disabled = false; $('finish').disabled = true; $('discard').disabled = true; $('status').textContent = 'Pass discarded. Nothing was saved.';
+  ['total','secClock','slClock'].forEach(i => { $(i).textContent = '0:00'; $(i).className = 'clock'; });
+  show(0);
+}
+$('start').onclick = start; $('finish').onclick = finish; $('discard').onclick = discard;
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+  if (e.code === 'Space' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  else if (e.key === 'Backspace' || e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  else if (e.key === 's' && !run) start();
+  else if (e.key === 'Escape' && run && !run.finished) discard();
+});
+load();
+</script></body></html>
