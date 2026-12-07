@@ -55,18 +55,15 @@ ffmpeg -i <your-recording.mp4> -t 360 -c copy docs/presentation/demo-fallback.mp
 - **Test it with the network off:** turn off wifi and mobile data on the laptop, then play the file. It must play.
 - Write the time each step starts into the "If it fails" column of `demo-script.md` (replace each `[timestamp]`), for example `0:00`, `0:50`, `1:55`. Tell the assistant the times and it will edit the table.
 
-## E. Three timed rehearsals (45 minutes)
+## E. Three timed, recorded rehearsals (about 100 minutes)
 
-Start the presenter dashboard (`python tools/presenter_dashboard.py`, then open http://127.0.0.1:8765): it shows what to cover in each section, times each section against its plan, and saves the pass to `docs/presentation/rehearsal-log.csv` when you press Save. Stand up and give the whole talk with the deck open, three times (the dashboard numbers the passes). The terminal alternative is `python tools/rehearse.py`. The log has this format:
-```
-pass,section,planned_min,actual_min,note
-1,Hook,1.5,2.1,told the name story
-```
-Planned minutes come from `run-sheet.md`. Then run:
-```
-python tools/pace.py docs/presentation/rehearsal-log.csv
-```
-and write in `rehearsal-notes.md` what you cut between passes and why. Three passes (pass values 1, 2 and 3) are what the rubric counts.
+Start the presenter backboard: `python tools/presenter_dashboard.py`, then open http://127.0.0.1:8765 in **Chrome**.
+- The page shows your real slides on a stage, with your notes beside it: the key line, what the slide says, what to cover, the talking points and the sources. Space moves to the next slide, Backspace to the previous one.
+- Tick "record the stage and my voice", press **Start pass**, choose **This tab** in the share box and allow the microphone. The status line must say "recording the stage only"; if it asks whether to record the whole tab, the browser could not crop, so press Cancel and tell the assistant.
+- Give the whole talk out loud. The section clock turns amber over plan and red 25% over, and the cut order appears when you run over. Press Space on slide 14 (or **Finish now**) to end the pass.
+- Add a note per section if you want, then press **Save**. That appends to `docs/presentation/rehearsal-log.csv` and saves the recording to `docs/presentation/rehearsals/` and to `C:\Users\mercu\Videos\Capstone Rehearsals\` (the repository copies are git-ignored because they are large; `rehearsals/recordings.md` lists them).
+- Do three passes (the dashboard numbers them), then run `python tools/pace.py docs/presentation/rehearsal-log.csv` and write in `rehearsal-notes.md` what you cut between passes and why.
+- To upload to YouTube, use the files in the Videos folder. To commit one to the repository, check it is under 100 MB and use `git add -f`.
 
 ## F. Say the one-liner to a stranger (5 minutes)
 
