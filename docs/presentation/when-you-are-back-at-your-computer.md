@@ -57,7 +57,7 @@ ffmpeg -i <your-recording.mp4> -t 360 -c copy docs/presentation/demo-fallback.mp
 
 ## E. Three timed rehearsals (45 minutes)
 
-Stand up, set a timer, and give the whole talk with the deck open, three times. After each pass, write a row per section in `docs/presentation/rehearsal-log.csv`:
+Start the presenter dashboard (`python tools/presenter_dashboard.py`, then open http://127.0.0.1:8765): it shows what to cover in each section, times each section against its plan, and saves the pass to `docs/presentation/rehearsal-log.csv` when you press Save. Stand up and give the whole talk with the deck open, three times (the dashboard numbers the passes). The terminal alternative is `python tools/rehearse.py`. The log has this format:
 ```
 pass,section,planned_min,actual_min,note
 1,Hook,1.5,2.1,told the name story
