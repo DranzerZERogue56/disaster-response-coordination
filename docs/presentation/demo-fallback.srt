@@ -1,0 +1,27 @@
+1
+00:00:00,300 --> 00:00:08,533
+This is the recorded fallback for the six step demo. It runs a local copy of the same software with the same seeded data.
+
+2
+00:00:12,300 --> 00:00:21,558
+Step one. Sign in with the username, the password, and the six digit code from the phone. The dispatcher console opens.
+
+3
+00:01:02,315 --> 00:01:15,792
+Step two. The seed command has just loaded four reports. Three are waiting for a person. The flood report was approved automatically, because its confidence was high and it is not severe.
+
+4
+00:02:12,300 --> 00:02:23,343
+Step three. Incident two is Severe, at ninety five percent confidence. It still waits for a person, because a Severe report always does.
+
+5
+00:03:02,300 --> 00:03:13,378
+Step four. Approve proposal one. The banner says the proposal is approved and unit one is notified, and the incident moves to assignments in force.
+
+6
+00:03:52,300 --> 00:04:01,213
+Step five. Try to send unit one to proposal three. The system refuses: unit one is already assigned.
+
+7
+00:04:52,315 --> 00:05:01,348
+Step six. Override incident one with a new unit and a reason. A reason is required, and the override is logged.
