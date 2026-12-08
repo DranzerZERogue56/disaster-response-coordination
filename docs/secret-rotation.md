@@ -6,11 +6,11 @@ Every credential this project uses, who owns it, how it is checked for leaks, an
 
 ## What is scanned, and when
 
-| Check | What it covers | When it runs | Result on 2026-11-29 |
+| Check | What it covers | When it runs | Result (2026-11-29, updated 2026-12-07 where noted) |
 |---|---|---|---|
 | `script/secrets-check` (`tools/secrets_scan.py`) | every tracked file | every push and pull request in CI, and in `./script/test` | 0 matches across 357 tracked files |
 | `python tools/secrets_scan.py --history` | every added line in the whole git history, all refs; never prints a matched value | every push and pull request in CI | 0 unreviewed matches; 5 reviewed false positives (listed in `HISTORY_ACCEPTED` in the tool, each a variable name or prose, no value) |
-| GitHub secret scanning and push protection | what GitHub's own pattern service knows | repository setting | **Disabled** on 2026-11-29 (checked with the GitHub API). To enable: repository Settings, Code security, turn on Secret scanning and Push protection (free on a public repository). A person with admin rights must do it |
+| GitHub secret scanning and push protection | what GitHub's own pattern service knows | repository setting | Secret scanning was **disabled** on 2026-11-29 and is **enabled** (checked with the GitHub API on 2026-12-07). Push protection was switched on by the author on 2026-12-07 and shows **enabled** in the same check. Both are repository settings (free on a public repository); a person with admin rights must turn them on again if a repository is transferred or recreated |
 | Dependabot security updates | vulnerable dependencies | repository setting | Disabled as a setting; the weekly Dependabot version updates and the CI `pip-audit` job do run |
 
 ## The credentials
