@@ -61,5 +61,10 @@ def test_a_program_that_does_not_exist_raises_a_clear_error(tmp_path, monkeypatc
         exe.path_of("nothing-like-this")
 
 
-def test_the_python_running_this_test_can_be_found_by_name():
+@pytest.mark.defect("DEF-045")
+def test_the_python_running_this_test_can_be_found_by_name(monkeypatch):
+    # A stock Ubuntu has only `python3` on the PATH, so this test must not depend on the machine's own PATH: put the
+    # folder of the interpreter running the test on it, and ask for that interpreter by its own file name.
+    monkeypatch.setenv("PATH", str(Path(sys.executable).parent))
+    monkeypatch.setenv("PATHEXT", ".EXE;.CMD")
     assert os.path.isabs(exe.path_of(Path(sys.executable).stem))

@@ -4,9 +4,9 @@
 
 Rules used for these drafts:
 - Exactly one issue carries the label `good-first-issue`: issue 1.
-- Acceptance criteria are written as Given / When / Then. Where the project's rules reserve the wording to the author (requirements and their criteria are his to write), the criteria below are marked **proposed, Ben to confirm** and are not to be copied into `docs/requirements.md` as they stand.
-- Labels are suggestions. The repository's label set was not checked; create any label that does not exist. Nothing here has been run against GitHub.
-- Estimates are not given: no estimate for these items is recorded in the repository except where `docs/backlog.md` has one, and none of these five has one (**Ben to confirm**).
+- Acceptance criteria are written as Given / When / Then. Where the project's rules reserve the wording to the author (requirements and their criteria are his to write), the criteria for issues 2 to 5 were confirmed by the author on 2026-12-07 (issue 2 with a 5-minute margin) and are still not to be copied into `docs/requirements.md` as they stand: that takes a change request in his words.
+- Labels are suggestions; the five issues were created with them on 2026-11-29 (the old label-set note no longer applies).
+- Estimates (the author's own, confirmed by him on 2026-12-07; they are estimates, not measurements): issue 4 (notify a responder, DEF-017) 8 to 16 hours; issue 3 (field callers, DEF-032) 4 to 8 hours. Issues 1, 2 and 5 have **no estimate recorded**. The same two ranges are in `docs/presentation/not-done.md`.
 - Order is the proposed grooming order, easiest and most self-contained first. The author owns the final order.
 
 | # | Title | Backlog / defect | Labels | Blocked on a decision by the author? |
@@ -17,7 +17,7 @@ Rules used for these drafts:
 | 4 | Notify a responder through a real channel | DEF-017, B-04, FR-ALERT-01 | `enhancement`, `needs-decision` | yes: the channel (OQ-2) |
 | 5 | Move the data store from SQLite to MongoDB | B-17, ADR 0010 | `enhancement`, `epic`, `needs-decision` | yes: a change request first |
 
-Not drafted but ready to be: B-18, a terminal-free dispatcher dashboard (`docs/backlog.md`).
+B-18, a terminal-free dispatcher dashboard, was created as GitHub issue #23 on 2026-12-07 (its criteria are still proposed; `docs/backlog.md`). The tracking issue #21 lists it.
 
 ---
 
@@ -50,7 +50,7 @@ Not drafted but ready to be: B-18, a terminal-free dispatcher dashboard (`docs/b
 
 **Decision needed (the author's, not the assistant's):** whether a time more than some margin ahead of the server clock is a "bad value", and what the margin is. Until he decides, do not start the code.
 
-**Acceptance criteria (proposed, Ben to confirm or rewrite)**
+**Acceptance criteria (confirmed by the author, 2026-12-07; margin 5 minutes)**
 - Given a report whose time is later than the server's clock plus the chosen margin, when `POST /reports` receives it, then it answers a rejection that names `timestamp_reported` and says the time is too far in the future, and no report row is created.
 - Given a report whose time is exactly at the margin and one second after it, when each is submitted, then the first is accepted and the second is rejected (boundary).
 - Given a report whose time is in the past or has no offset, when it is submitted, then behaviour is unchanged (accepted, stored as UTC).
@@ -69,7 +69,7 @@ Not drafted but ready to be: B-18, a terminal-free dispatcher dashboard (`docs/b
 
 **Decision needed:** how a non-human caller proves who it is. The defect log says "a shared service key for these callers is planned". Whether that is one key, a key per node, or something else is the author's call, and any security claim in the design needs the author's own check.
 
-**Acceptance criteria (proposed, Ben to confirm)**
+**Acceptance criteria (confirmed by the author, 2026-12-07)**
 - Given a service key is configured and sign-in is on, when a field caller sends `POST /reports` with the key, then the report is accepted, and the same request with no key or a wrong key answers HTTP 401 and changes nothing.
 - Given the same key, when it is used on `/proposals/<id>/decision`, `/assignments/<id>/override` or any other dispatcher-only route, then the answer is HTTP 401 (a service key must not be able to approve or override).
 - Given no service key is configured, when the app starts, then field intake stays refused exactly as today and the start-up output says so.
@@ -89,10 +89,10 @@ Not drafted but ready to be: B-18, a terminal-free dispatcher dashboard (`docs/b
 
 **Decision needed:** the delivery channel (and therefore any cost, account or key it needs, which belongs in `docs/handoff.md` section 3). The requirement is the author's to write.
 
-**Acceptance criteria** (the first two are the requirement's own, copied from `docs/backlog.md` B-04; the rest are proposed)
+**Acceptance criteria** (the first two are the requirement's own, copied from `docs/backlog.md` B-04; the rest confirmed by the author, 2026-12-07)
 - Given an assignment has been finalized, when the system notifies the assigned responder, then the notification is sent within 10 seconds of the assignment being finalized.
 - Given a unit that is not assigned to an approved proposal, when the system is asked to notify that unit, then no notification is recorded for it, the system answers that the unit is not assigned, and the assignment it was asked about is left unchanged.
-- Given the channel is unreachable, when the system tries to notify, then the failure is recorded and shown to the dispatcher, and the assignment is not rolled back (proposed, Ben to confirm).
+- Given the channel is unreachable, when the system tries to notify, then the failure is recorded and shown to the dispatcher, and the assignment is not rolled back.
 - Given the channel needs a secret, when the repository is scanned, then `python tools/secrets_scan.py` finds none, and the setting is documented in `.env.example` with no default.
 
 **Files likely involved:** `src/notify_responder/service.py` (the single INSERT the module's docstring says a real channel replaces); `src/web_ui/app.py`; `.env.example`; `tests/unit/` and `tests/integration/` for the notify path; `docs/architecture.md` (close OQ-2); `docs/handoff.md` section 3 (cost and owner).
@@ -108,7 +108,7 @@ Not drafted but ready to be: B-18, a terminal-free dispatcher dashboard (`docs/b
 
 **Prerequisite:** a change request in the author's words (it changes the stack). Do not start before it exists. This is an epic: split it when it is picked up.
 
-**Acceptance criteria (proposed, Ben to confirm)**
+**Acceptance criteria (confirmed by the author, 2026-12-07)**
 - Given the app is configured for MongoDB, when the whole suite runs, then it passes.
 - Given two dispatchers reserve the same unit at the same moment, when both requests run, then exactly one succeeds.
 - Given each of the 11 database triggers and the CHECK and foreign-key rules in `migrations/*.sql`, when the store is moved, then each rule exists in the new store as code or a validator with a test that fails first and passes after.

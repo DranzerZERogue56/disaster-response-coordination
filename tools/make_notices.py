@@ -184,6 +184,11 @@ PROJECT_NOTES = (
     "- license-expression's metadata says Apache-2.0, and its installed folder also carries a CC-BY-4.0 licence "
     "file for the licence-data files it bundles. It is an audit-only package; the CC-BY-4.0 obligation "
     "(attribution) is not reviewed further here. UNVERIFIED beyond the file names seen in the 30.4.4 install.\n"
+    "- `tools/check_config.py` is copied unmodified from the course repository "
+    "`litman-books/capstone-project-code`, folder `14-deployment-reproducibility-and-the-handoff/code`, retrieved "
+    "2026-12-07, SHA-256 `98822530306f2de89c5170e3a626cfe5e850fcaff1b66a5cd8e1760aa6f33a2b`. No licence is stated "
+    "in that folder (checked in the folder listing only). It is a development and CI tool, is not redistributed with "
+    "the application, and the project's own licence does not cover it.\n"
 )
 
 
@@ -332,9 +337,9 @@ def render_notices(components):
         "when this file or `docs/sbom.cdx.json` no longer matches the lockfiles. The machine-readable inventory "
         "(CycloneDX 1.5, with purls and sha256 hashes) is `docs/sbom.cdx.json`.",
         "",
-        "The project's own licence is in `LICENSE`. This repository contains no copied or vendored third-party "
-        "source: every package below is installed from PyPI with `pip install --require-hashes` and is not "
-        "stored here.",
+        "The project's own licence is in `LICENSE`. This repository contains one copied third-party file, the "
+        "course's configuration checker `tools/check_config.py` (see Other observations below); every package "
+        "below is installed from PyPI with `pip install --require-hashes` and is not stored here.",
         "",
         f"**{len(runtime)} runtime packages** are installed by a deployment (`requirements.txt`). "
         f"**{len(dev_only)} more** are used only by developers and the CI audit job: tests, linter, coverage and "

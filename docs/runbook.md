@@ -160,7 +160,7 @@ Sections 2 (start), 3 (healthy output), 4 (enrol, seed, add a proposal, setup) a
 
 ## 9. Rollback
 
-Use this when a newer tag misbehaves and you need to put an older tag back. This section was rehearsed once on 2026-11-29 in a bare container (see the rehearsal record at the end and `docs/evidence/m14-container-proof-and-rollback.md`); it has not yet been run by a second person or against a hosted deployment.
+Use this when a newer tag misbehaves and you need to put an older tag back. This section was rehearsed once on 2026-11-29 in a bare container (see the rehearsal record at the end and `docs/evidence/m14-container-proof-and-rollback.md`); it has not yet been run by a second person, and [TAG REDEPLOY: the rehearsal against the hosted deployment is to be recorded in the table below].
 
 **Before you start:** the example below moves from `v1.0.0` to `v0.9.0-rc.2`, the tag before it. `git tag` lists the others. Run everything from Git Bash in the repository folder.
 
@@ -178,7 +178,7 @@ Use this when a newer tag misbehaves and you need to put an older tag back. This
 
 **There are no down-migrations.** `tools/migrate.py` states it in its header ("Forward-only: there is no 'down' migration"). It reads `migrations/NNNN-*.sql` in number order, skips any version already recorded in the `schema_migrations` table, and applies the rest, each inside one transaction. Rolling the code back therefore never rolls the database back: the newer tables, columns and triggers stay in the file.
 
-What that means for the tags that exist, read from the repository and checked with `git diff --stat v0.9.0-rc.2 HEAD -- migrations`, which printed nothing: **the migration files at the `HW-submissions` head are identical to those in `v0.9.0-rc.2`** (0001 to 0009). A rollback between those two needs no schema change. Whether `v1.0.0` adds a migration is for the release workstream to state: if it does, and you roll back to an older tag, the older code runs against a schema with extra columns or triggers. Columns added with `ALTER TABLE ... ADD COLUMN` (migrations 0004 and 0009) are harmless to code that does not select them, but a new trigger could still reject an insert the older code makes. That was not tested.
+What that means for the tags that exist, checked on 2026-12-07 with `git diff --stat v0.9.0-rc.2 v1.0.0 -- migrations`, which printed nothing (exit status 0): **the migration files in `v1.0.0` are identical to those in `v0.9.0-rc.2`** (0001 to 0009, nine files in each). A rollback from `v1.0.0` to `v0.9.0-rc.2` therefore needs no schema change, and `v1.0.0` adds no migration. The rule for a future release that does add one: back up the database first (step 3), and know that the older code then runs against a schema with extra columns or triggers. Columns added with `ALTER TABLE ... ADD COLUMN` (migrations 0004 and 0009) are harmless to code that does not select them, but a new trigger could still reject an insert the older code makes. That was not tested.
 
 **A data hazard that is not a schema problem:** passwords are upgraded from scrypt to Argon2id the next time their owner signs in (`src/auth/passwords.py`, DEF-040). The code at `v0.9.0-rc.2` stores and checks scrypt hashes only. An account that signed in on newer code therefore cannot sign in on `v0.9.0-rc.2`. Fix: restore a database copy from before the upgrade, or re-enrol the account with `./script/enrol <username> dispatcher`, which prints a new one-time password and phone key.
 
@@ -186,10 +186,10 @@ What that means for the tags that exist, read from the repository and checked wi
 
 ### Rehearsal record
 
-A rollback is not trusted until someone has timed it. Fill one row per rehearsal, from a real run only.
+A rollback is not trusted until someone has timed it. One row per rehearsal, from a real run only. Times are wall-clock, in Central time, read from the author's own clock.
 
 | Date | Tag moved from | Tag moved to | Elapsed wall-clock time | Outcome |
 |---|---|---|---|---|
 | 2026-11-29 19:27 Central (2026-11-30 01:27 UTC), bare `debian:bookworm-slim` container, `tools/container_proof.sh` | `v1.0.0-rehearsal` (local stand-in at `9fb6db0`, production mode) | `v0.9.0-rc.2`, then back | Steps 1 to 7: **6 s**; plus the account fix of step 8: 6 s; roll forward (step 9): 6 s; whole rehearsal 12 s | Worked. `/healthz` answered `{"status":"ok"}` on the older tag. The data hazard was real: an account made on the newer code got HTTP 401 on `v0.9.0-rc.2`; re-enrolling it there gave a sign-in redirect (HTTP 303); after rolling forward the same account signed in (HTTP 303). Transcript: `docs/evidence/m14-container-proof-and-rollback.md` |
 
-Partial dry run, not a rehearsal: on 2026-11-29 the assistant followed steps 3, 5, 6 and 7 in a throwaway fresh clone (database copied, `git checkout v0.9.0-rc.2`, `./script/setup`, `./script/start`). `./script/setup` printed `migrate.py: 0 migration(s) applied, database at data/dev.sqlite` and `setup complete`, and `curl http://127.0.0.1:8080/healthz` answered `{"status":"ok"}` with HTTP 200. Starting point was `v0.9.0-rc.2-40-ga27684d` (not a v1.0.0 tag, which did not exist yet). Steps 1, 2, 4, 8 and 9 and the password hazard were not run, and the run was not timed by a person, so the table above stays unfilled. Note that `git status` in a fresh clone lists `data/` as untracked after setup; step 4 means changed tracked files only.
+Partial dry run, not a rehearsal: on 2026-11-29 the assistant followed steps 3, 5, 6 and 7 in a throwaway fresh clone (database copied, `git checkout v0.9.0-rc.2`, `./script/setup`, `./script/start`). `./script/setup` printed `migrate.py: 0 migration(s) applied, database at data/dev.sqlite` and `setup complete`, and `curl http://127.0.0.1:8080/healthz` answered `{"status":"ok"}` with HTTP 200. Starting point was `v0.9.0-rc.2-40-ga27684d` (not a v1.0.0 tag, which did not exist yet). Steps 1, 2, 4, 8 and 9 and the password hazard were not run, and the run was not timed by a person, so it is not a row in the table above. Note that `git status` in a fresh clone lists `data/` as untracked after setup; step 4 means changed tracked files only.

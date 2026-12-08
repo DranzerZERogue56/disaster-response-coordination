@@ -22,22 +22,26 @@ Nothing below is automatic until step 6. Do not push a tag you are not ready to 
 9. **Smoke-test the artifact**: unpack the archive in a new folder, follow `README.md`, and confirm the health check described in `docs/runbook.md` answers.
 10. **If it is wrong, roll back** with the numbered steps in `docs/runbook.md` (section on rollback). Withdrawing a release is a new decision for the owner, not part of this checklist.
 
+## The course's Handoff Readiness Auditor
+
+Milestone 14 names a "Handoff Readiness Auditor" and asks for its score before and after. It was not found in the course's code folder for that chapter (`check_config.py`, `preflight.sh`, `handoff-template.md`, `release-checklist.md`), so no auditor score exists. On 2026-12-07 the author decided that this checklist stands in for it. The checks that did run are the course's `check_config.py` (`script/lint`, CI), the secrets scan, the docs check and the clean-environment runs in `docs/deployment.md` section 7.
+
 ## Timing table (fill in at release time)
 
-Blank cells are deliberately blank: nothing here has been run. Do not fill a cell from memory or an estimate.
+Filled on 2026-12-07 only from times GitHub recorded (the tag's date, the CI run and the release workflow run, in Central time, UTC minus 6 hours). Steps that no tool recorded say "not recorded"; nothing is filled from memory or an estimate.
 
 | Step | Started (time) | Finished (time) | Minutes | Notes (what broke) |
 |---|---|---|---|---|
-| 1 Tests green locally | ______ | ______ | ______ | ______ |
-| 2 CI green on the commit | ______ | ______ | ______ | ______ |
-| 3 Notes rewritten by a person | ______ | ______ | ______ | ______ |
-| 4 Changelog dated, final commit pushed | ______ | ______ | ______ | ______ |
-| 5 Annotated tag created | ______ | ______ | ______ | ______ |
-| 6 Tag pushed | ______ | ______ | ______ | ______ |
-| 7 Release workflow finished | ______ | ______ | ______ | ______ |
-| 8 Release page and checksum verified | ______ | ______ | ______ | ______ |
-| 9 Artifact smoke test | ______ | ______ | ______ | ______ |
-| Total, step 1 to step 9 | ______ | ______ | ______ | ______ |
+| 1 Tests green locally | not recorded | not recorded | not recorded | the last full local run is in `docs/test-results.md`, not timed as a release step |
+| 2 CI green on the commit | 2026-11-29 22:33:12 | 22:35:15 | 2.1 | CI run 46353978066 on `f680a14`, result success (read from GitHub) |
+| 3 Notes rewritten by a person | not recorded | not recorded | not recorded | the notes file `docs/release-notes/v1.0.0.md` exists; the author reports reviewing it; the heading word "draft" was removed on 2026-12-07 |
+| 4 Changelog dated, final commit pushed | not recorded | not recorded | not recorded | `CHANGELOG.md` has the `[1.0.0]` entry |
+| 5 Annotated tag created | 2026-11-29 22:35:31 | 22:35:31 | n/a | tag object `044cbe1` on commit `f680a14`, tagger date from `git for-each-ref` |
+| 6 Tag pushed | by 22:35:35 | 22:35:35 | under 0.1 | the push time itself is not recorded; the release workflow (run on the tag push) started at 22:35:35 |
+| 7 Release workflow finished | 22:35:35 | 22:38:10 | 2.6 | release run 46354231811, result success |
+| 8 Release page and checksum verified | not recorded | not recorded | not recorded | release published 22:38:06; both files are attached (`.tar.gz` and `.sha256`, read from GitHub on 2026-12-07); the download and `sha256sum -c` by a person is not recorded |
+| 9 Artifact smoke test | not recorded | not recorded | not recorded | the tag itself was cloned and run on a clean VM on 2026-12-07 (`docs/deployment.md` section 7), but that is a clone of the tag, not the unpacked release archive |
+| Total, step 1 to step 9 | n/a | n/a | not computed | steps 1, 3, 4, 8 and 9 were not timed, so no honest total exists; steps 5 to 7 took about 2.7 minutes between tag and published release |
 
 ## What the workflow does and does not prove
 

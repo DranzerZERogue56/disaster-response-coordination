@@ -3,3 +3,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source script/common.sh
 "$PYTHON" -m ruff check src tests tools
+# The configuration contract: every variable the code reads is listed in .env.example (course tool, tools/check_config.py).
+"$PYTHON" tools/check_config.py .env.example .env.example --scan src

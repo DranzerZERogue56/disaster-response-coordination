@@ -1,8 +1,8 @@
 # Deployment: Disaster Response Coordination
 
-How to run a tagged release of this system on a machine, how to check it is healthy, and what is true about hosting. **Status, stated up front:** nothing is hosted today. The steps below run the release on one machine over plain HTTP. The sections on hosting and on proof of reproduction are deliberately incomplete and say what will fill them.
+How to run a tagged release of this system on a machine, how to check it is healthy, and what is true about hosting. **Status, stated up front (2026-12-07):** a free demo is hosted at `https://drazer886.pythonanywhere.com` (section 5). It was first deployed from the branch `HW-submissions`, not from the tag, and has not yet been redeployed from `v1.0.0`: [TAG REDEPLOY: the date, the time it took and the smoke-test output are to be recorded here after the author runs it]. The steps in section 2 run the release on one machine over plain HTTP. Proof that the setup works on a clean environment is in section 7.
 
-The tag `v1.0.0` is created by the release workstream of Milestone 14. Until it exists in the repository, `git checkout v1.0.0` fails; the latest tag at the time of writing is `v0.9.0-rc.2`. **UNVERIFIED** until the tag exists and the steps below have been run from it.
+The annotated tag `v1.0.0` exists on the remote (commit `f680a14`; the GitHub release was published on 2026-11-30). The steps below were run from that tag on a clean Ubuntu virtual machine on 2026-12-07 (section 7, third environment) and the build's own CI job runs the same path.
 
 ## 1. Target and constraints
 
@@ -29,10 +29,10 @@ git checkout v1.0.0
 ./script/start
 ```
 
-What each step should do (from `docs/evidence/m13-command-outputs.md` for `./script/setup`, `./script/seed` and the account step that `./script/bootstrap` runs in sequence; `./script/bootstrap` itself has no recorded output yet and is **UNVERIFIED** here):
+What each step should do (from `docs/evidence/m13-command-outputs.md` for `./script/setup`, `./script/seed` and the account step that `./script/bootstrap` runs in sequence; `./script/bootstrap` itself was recorded in the section 7 runs):
 
 1. `git checkout v1.0.0` prints a note that you are in a detached HEAD state. That is normal for a tag. Confirm with `git describe --tags`, which must print `v1.0.0`.
-2. `./script/bootstrap` runs setup (virtual environment, pinned packages, nine migrations), seed (demo units and one scenario run) and `./script/enrol`. Recorded for the steps it chains: setup ends with `migrate.py: 9 migration(s) applied, database at data/dev.sqlite` then `setup complete`; seed ends with `seed complete`; the account step prints `Account ready: demo-dispatcher (dispatcher) in data/dev.sqlite` and a one-time password and phone setup key, **shown once, so write them down**. It ends with `bootstrap complete` (from the script's source, not from a recorded run).
+2. `./script/bootstrap` runs setup (virtual environment, pinned packages, nine migrations), seed (demo units and one scenario run) and `./script/enrol`. Recorded for the steps it chains: setup ends with `migrate.py: 9 migration(s) applied, database at data/dev.sqlite` then `setup complete`; seed ends with `seed complete`; the account step prints `Account ready: demo-dispatcher (dispatcher) in data/dev.sqlite` and a one-time password and phone setup key, **shown once, so write them down**. It ends with `bootstrap complete` (recorded: container, CI runner and clean VM runs in section 7; 23 seconds on the VM).
 3. Type the phone setup key into an authenticator app.
 4. `./script/start` keeps the terminal busy and serves `http://127.0.0.1:8080`.
 
@@ -44,7 +44,7 @@ To move to a different tag later, stop the app and see `docs/runbook.md` section
 
 1. Liveness: in a second window, `curl http://127.0.0.1:8080/healthz` must print `{"status":"ok"}` (recorded, HTTP 200). HTTP 500 means the database cannot be opened: `docs/runbook.md` section 6, F-08.
 2. A signed-out page must be refused: `GET /dispatcher` answers HTTP 401 (recorded). That is correct, not a fault.
-3. Post-deploy smoke test against a running URL: `python tools/smoke_remote.py BASE_URL` (add `--check-host` for a local URL). It exits 1 with one `FAIL` line per problem. Recorded output against a local deployment in a bare container and in CI: `PASS all smoke checks against http://127.0.0.1:8080`. Against a hosted URL it is **UNVERIFIED** until the author runs it there. The repository's own `./script/smoke` is a different, local check and ends with `smoke: all checks passed` (recorded).
+3. Post-deploy smoke test against a running URL: `python tools/smoke_remote.py BASE_URL` (add `--check-host` for a local URL). It exits 1 with one `FAIL` line per problem. Recorded output against a local deployment in a bare container and in CI: `PASS all smoke checks against http://127.0.0.1:8080`. Against the hosted URL it printed `PASS all smoke checks against https://drazer886.pythonanywhere.com` on 2026-11-29 (section 5, from the branch commit); [TAG REDEPLOY: the same check from the tag]. The repository's own `./script/smoke` is a different, local check and ends with `smoke: all checks passed` (recorded).
 4. End to end: `./script/demo-proposal`, sign in at `http://127.0.0.1:8080/login`, and approve the proposal on `/dispatcher` within 4 minutes.
 
 ## 4. Where logs live
@@ -53,15 +53,15 @@ To move to a different tag later, stop the app and see `docs/runbook.md` section
 - Sign-in events: rows in the `auth_events` table of the database.
 - Test and capture records: `docs/evidence/`.
 
-There is no log shipping, rotation or retention. **UNVERIFIED** for any hosted setup, because none exists.
+There is no log shipping, rotation or retention. On the hosted demo the host's own pages hold the logs: [TAG REDEPLOY: the names of the Web-tab log links, as the author sees them, are to be written here]. No log destination other than the author's account exists.
 
 ## 5. Hosting options
 
-A free host is being attempted by the author on the night of 2026-11-29. This section will be completed from what he actually does: the host chosen, the commands run, what worked, what broke and how long it took. Until then it holds no claims about any hosting service, and nothing below should be read as a verified procedure.
+The host is a PythonAnywhere free (Beginner) account. This section records what the author did on the night of 2026-11-29 (Attempt 1), the vendor facts read that day, the steps used, and the answers to the four questions the assignment asks about a deployment.
 
 ### Attempt 1: trial deployment from the branch (2026-11-29, evening Central) — what actually happened
 
-Deployed by the author on a PythonAnywhere free (Beginner) account, from branch `HW-submissions` at commit `0332190` (the tag `v1.0.0` did not exist yet; the deployment is redone from the tag once it does). URL: `https://drazer886.pythonanywhere.com`. The author typed the console and Web-tab steps; the assistant checked the public site from outside.
+Deployed by the author on a PythonAnywhere free (Beginner) account, from branch `HW-submissions` at commit `0332190` (the tag `v1.0.0` did not exist yet; it was created the next day, and the deployment has not yet been redone from it: [TAG REDEPLOY]). URL: `https://drazer886.pythonanywhere.com`. The author typed the console and Web-tab steps; the assistant checked the public site from outside.
 
 | Step | Result (real, in order) |
 |---|---|
@@ -77,14 +77,14 @@ Deployed by the author on a PythonAnywhere free (Beginner) account, from branch 
 | Smoke test after the mitigation | `PASS all smoke checks against https://drazer886.pythonanywhere.com`; signed-out `/dispatcher` answered HTTP 401; `/login` HTTP 200; `/healthz` `{"status":"ok"}` |
 | Code fix | production mode now always enforces the sign-in (DEF-044, commit `1df9e2a`, regression test `tests/integration/test_production_gate.py`) |
 
-Confirmed by the author on 2026-11-29: the PythonAnywhere signup was free and asked for **no payment card**. Not yet confirmed: the elapsed time of the whole deployment, and that the signed-in console works over HTTPS (the author has not yet signed in on the live site in this record).
+Confirmed by the author on 2026-11-29: the PythonAnywhere signup was free and asked for **no payment card**. The elapsed time of the first deployment was not recorded. [TAG REDEPLOY: elapsed time of the redeploy from the tag, and the author's signed-in check of the console over HTTPS on the live site, are to be recorded here.]
 
-### Prepared steps for the attempt (PythonAnywhere free account) — researched, NOT yet run
+### The steps (prepared from the vendor pages, then used in Attempt 1; mistakes and fixes are in the table above)
 
-Source: vendor pages read on 2026-11-29 (`help.pythonanywhere.com/pages/FreeAccountsFeatures/`, `pythonanywhere.com/pricing/`, `blog.pythonanywhere.com/221/`), all undated pages. Facts the research could **not** confirm: whether signup needs a card, whether Python 3.11 is offered (the vendor's Flask page uses 3.13), whether the host forwards `X-Forwarded-Proto`. Facts it did find: a 512 MiB private home directory (so the SQLite file survives restarts), free HTTPS, one web app at `<username>.pythonanywhere.com`, and that a free app expires after 1 month unless you click Extend. Render (no persistent disk), Fly.io (card on file) and Hugging Face Docker Spaces (paid plan) were ruled out from their own pages.
+Source: vendor pages read on 2026-11-29 (`help.pythonanywhere.com/pages/FreeAccountsFeatures/`, `pythonanywhere.com/pricing/`, `blog.pythonanywhere.com/221/`), all undated pages. Facts the research could not confirm at the time, and what the attempt then showed: signup needed no card (author, 2026-11-29); Python 3.11 was offered (Attempt 1 table); the host passed the `Host` name unchanged (the smoke test passed with `ALLOWED_HOSTS` set); whether it forwards `X-Forwarded-Proto` was not checked. Facts it did find: a 512 MiB private home directory (so the SQLite file survives restarts), free HTTPS, one web app at `<username>.pythonanywhere.com`, and that a free app expires after 1 month unless you click Extend. Render (no persistent disk), Fly.io (card on file) and Hugging Face Docker Spaces (paid plan) were ruled out from their own pages.
 
-1. Sign up for a Beginner account. If it asks for a card, stop and use the written constraint in section 6.
-2. In a Bash console: `git clone https://github.com/DranzerZERogue56/disaster-response-coordination.git app`, `cd app`, `git checkout v1.0.0` (the tag, once it exists).
+1. Sign up for a Beginner account (it asked for no card).
+2. In a Bash console: `git clone https://github.com/DranzerZERogue56/disaster-response-coordination.git app`, `cd app`, `git checkout v1.0.0` (Attempt 1 used the branch; [TAG REDEPLOY] uses the tag).
 3. Create a virtual environment with Python 3.11 (3.12 if 3.11 is not offered: say so in the transcript) and run `pip install --require-hashes -r requirements.txt` inside it.
 4. Web tab: Add a new web app, Manual configuration, the same Python version, the virtual environment, source directory `/home/<user>/app`.
 5. In the WSGI file the Web tab links to, set the production settings **before** the app is created, then expose it:
@@ -105,39 +105,31 @@ Source: vendor pages read on 2026-11-29 (`help.pythonanywhere.com/pages/FreeAcco
 8. Verify: `python tools/smoke_remote.py https://<user>.pythonanywhere.com` must print `PASS all smoke checks`.
 9. Press Extend on the Web tab (the app expires in one month otherwise).
 
-What production mode already does for a hosted deployment: the app refuses to start unless `DB_PATH`, `SESSION_SIGNER` and `ALLOWED_HOSTS` are set, it refuses `AUTH_ENFORCED=0`, and the session cookie is always `Secure` (DEF-042) even though TLS ends at the host's proxy. Unknown: whether the host passes the original `Host` header unchanged (the app rejects any Host name not in `ALLOWED_HOSTS`); if every request answers HTTP 400, that is the first thing to check.
+What production mode already does for a hosted deployment: the app refuses to start unless `DB_PATH`, `SESSION_SIGNER` and `ALLOWED_HOSTS` are set, it refuses `AUTH_ENFORCED=0`, and the session cookie is always `Secure` (DEF-042) even though TLS ends at the host's proxy. The host passed the original `Host` header unchanged (the smoke test passed with `ALLOWED_HOSTS` set); if every request ever answers HTTP 400, check `ALLOWED_HOSTS` first.
 
-Questions this section must answer once the attempt is done, so the record is not left vague:
+The four questions the assignment asks, answered:
 
-1. Which host, and what was the tag deployed?
-2. Which of the constraints in section 1 did the host change (HTTPS, host names, a persistent disk for the SQLite file)?
-3. What did it cost and who pays?
-4. What was the URL, and did `curl <URL>/healthz` print `{"status":"ok"}`?
+| Question | Answer |
+|---|---|
+| Which host, and what was deployed? | PythonAnywhere free (Beginner) account, user `drazer886`. First deployed from branch `HW-submissions` at `0332190` on 2026-11-29; [TAG REDEPLOY: redeployed from `v1.0.0` on the date to be recorded] |
+| Which constraints in section 1 did the host change? | HTTPS: the host ends it (free HTTPS), and production mode makes the session cookie Secure-only (DEF-042). Host names: `ALLOWED_HOSTS` set to the site name; the host passes `Host` unchanged. Persistent disk: a 512 MiB private home folder holds the SQLite file. No other change |
+| What did it cost and who pays? | $0. No card was asked for (author, 2026-11-29). Vendor pages read 2026-11-29. No paid plan was researched. The free app expires after one month unless Extend is pressed (vendor blog, read 2026-11-29). The author owns the account |
+| URL and health check | `https://drazer886.pythonanywhere.com`; `/healthz` answered HTTP 200 `{"status":"ok"}` (Attempt 1 table) |
 
-## 6. If it is not hosted: the constraint and the equivalent
+## 6. If the free host lapses: the fallback
 
-If the free-host attempt does not produce a working deployment, this is the argued position and the equivalent the project offers instead.
-
-**The constraint.**
-- **No HTTPS yet.** CR-013 deferred transport security. A sign-in over plain HTTP on the public internet would send the password in the clear, so putting the current build on a public address would be a security regression, not a deployment.
-- **A phone-code sign-in.** Every dispatcher needs an account with a phone-held key created by a command-line tool (`tools/enrol_dispatcher.py`); there is no sign-up page (backlog B-18).
-- **A localhost-only design.** `script/start` binds `127.0.0.1`, other Host names are refused (DEF-036), and the SQLite file lives on the machine's disk. The design assumes one trusted machine.
-- **No budget.** Nothing in the project is paid for; the author has stated no hosting budget (**Ben to confirm**).
-
-**The equivalent.** The release is deployed from the tag onto a machine that is not the author's development checkout, with the same steps a host would need: clone, `git checkout v1.0.0`, `./script/bootstrap`, `./script/start`, health check. The proof that this works on a machine that is not the author's is the CI fresh-install job and the independent clean-machine run, recorded in section 7 once they exist. Existing evidence of the same path being run by a person other than the author: `docs/clean-machine-test.md`. Existing recorded run of every documented command, in a fresh clone: `docs/evidence/m13-command-outputs.md`.
-
-**Honest hosting cost estimate (UNVERIFIED, not sourced).** Providers' free plans, prices and sleep policies change and I have not checked any of them for this document. As a planning assumption only: a free tier is plausible for a single small process with a small disk, a paid always-on small instance is in the range of a few US dollars a month, and a domain name is an extra yearly cost. Treat all of that as a guess to be replaced by the price shown on the provider's page on the day. A real deployment would also need HTTPS (CR-013), a persistent disk for the SQLite file, and backups (`docs/runbook.md` section 4, backup row, **UNVERIFIED**).
+The hosted demo is a free account with a one-month expiry and one web app. If it lapses or is deleted, the equivalent is the local run in section 2 on any machine with git, Python 3.11 or newer and curl, which section 7 shows working on clean machines, together with the recorded demo `docs/presentation/demo-fallback.mp4`. The author has no hosting budget (confirmed by the author, 2026-12-07), so a move to an always-on host would need someone to choose and pay for one. This document does not price one: no paid plan was researched. A real production deployment would also need HTTPS designed by the project (CR-013), a persistent disk for the SQLite file and backups (`docs/runbook.md` section 4, backup row).
 
 ## 7. Proof of reproduction
 
-TO BE FILLED FROM A REAL RUN: the CI fresh-install job summary and the independent clean-machine run.
+Three environments are recorded below: a bare Debian container (the author's laptop), a GitHub-hosted runner (CI), and a clean Ubuntu virtual machine (the author's laptop, 2026-12-07). The independent run by a second person (`docs/clean-machine-test.md`, run 2) is not done yet.
 
 Do not write anything in the table below that was not observed. A field that was not recorded says "not recorded".
 
 | Field | Value |
 |---|---|
 | Environment (where: machine, OS, container or CI runner, who owns it) | A bare `debian:bookworm-slim` container (Debian 12, x86_64, no git, no Python, no curl) under Docker Desktop on the author's laptop. Owner: the author. A second environment, a GitHub-hosted Ubuntu runner, is the CI "fresh-install" job (its run summary is added here once it has run). |
-| Tag or commit deployed | Branch `HW-submissions` at commit `9fb6db0` (the `v1.0.0` tag does not exist yet; the rollback used a local stand-in tag `v1.0.0-rehearsal`) |
+| Tag or commit deployed | Branch `HW-submissions` at commit `9fb6db0` (the `v1.0.0` tag did not exist yet; the rollback used a local stand-in tag `v1.0.0-rehearsal`. The tag itself was run on the VM, below) |
 | Date and start time | 2026-11-30 01:27 UTC (2026-11-29 19:27 Central) |
 | Operator (who typed the commands) | The assistant ran `tools/container_proof.sh` at the author's request; the author has not yet re-run it by hand |
 | Elapsed time, from `git clone` to a healthy `/healthz` | About 15 seconds (clone at +18 s, healthy answer at +32 s of the 45-second container run), after 17 seconds to install git, Python 3.11.2 and curl |
@@ -156,5 +148,20 @@ The full unedited transcript is `docs/evidence/m14-container-proof-and-rollback.
 | Elapsed | `./script/bootstrap` took **7 seconds**; `/healthz` answered after **2 seconds** of waiting |
 | What broke the first time | The first two runs (commits `9fb6db0` and `36d06a6`) **failed at `./script/bootstrap` with `Permission denied`**: the file had no executable bit in git (DEF-043). Fixed in `084bdeb` with a test that checks every script. The same runs also failed the history secret scan because a line in `tools/container_proof.sh` named a password variable; it was reworded and the old commit was recorded as a reviewed false positive. |
 | Result | `GET /healthz` returned `{"status":"ok"}`; the demo proposal was created (`Proposal 1 is waiting for a person (unit 1 is held for it).`); `PASS all smoke checks against http://127.0.0.1:8080`; "All steps passed." |
+
+### Third environment: a clean virtual machine (2026-12-07)
+
+| Field | Value |
+|---|---|
+| Environment | A new WSL2 virtual machine, Ubuntu 24.04.5 LTS, Python 3.12.3, git 2.43.0, on the author's own laptop and network (not another person's computer). Normal user `tester`; no copy of the author's `.env` or virtual environment. |
+| Approval | The author reports that the instructor approved the use of a virtual machine for this run; no written confirmation is in the repository. |
+| Tag or commit deployed | `v1.0.0` (`f680a14`) cloned from GitHub. The demo seed tool is not in the tag, so the six demo steps and the test suite were run from branch `HW-submissions` at `2a6ca3e` |
+| Date | 2026-12-08 00:34 UTC (2026-12-07 6:34 PM Central) |
+| Operator | The assistant typed the commands; the author supplied the phone code for the sign-in |
+| Elapsed | clone 1 s, `./script/bootstrap` 23 s (exit 0), `/healthz` after 1 s; `PASS all smoke checks` |
+| What broke | Nothing in the tag run. The suite on Ubuntu had one failure (`tests/unit/test_exe.py`: the test looks for a program named `python`; Ubuntu only has `python3`). 954 passed, 1 failed, 96.26% coverage, 326 s |
+| Demo | All six demo steps produced the output in `docs/presentation/demo-script.md` (driven by a script, 22 seconds in all, so it says nothing about timing under a human) |
+
+Full record: `docs/evidence/m15-clean-vm-run.md`.
 
 Related evidence that already exists and is not a substitute for this table: `docs/clean-machine-test.md` (run 1, by a tester who was not the author, on 2026-11-21: a partial run that was not timed; run 2 on the final documentation is still to do) and `docs/evidence/m13-command-outputs.md` (the recorded run of every documented command on 2026-11-23).

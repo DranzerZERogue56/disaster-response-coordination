@@ -57,6 +57,7 @@ Environment for all unless stated: Windows 11, Python 3.11.8, SQLite 3.43.1, fak
 | DEF-042 | In production the session cookie is Secure only when the app itself sees HTTPS; behind a hosting proxy that ends TLS it is sent without the Secure flag | NFR-SEC (area 3) | S4 | P3 | Milestone 14 deployment planning | Fixed | `0c50166` | `test_production_sets_the_secure_flag_on_the_session_cookie_over_plain_http` |
 | DEF-043 | `script/bootstrap` was committed without the executable bit, so the fresh-install CI job failed with 'Permission denied' on Linux | NFR-MNT-01 | S3 | P2 | fresh-install CI job (M14) | Fixed | `2fe0e3f` | `test_every_script_is_executable_in_git` |
 | DEF-044 | In production the sign-in is off unless the host also sets AUTH_ENFORCED=1: the first hosted deployment served the dispatcher console to a signed-out caller | FR-AUTH-01 | S2 | P1 | post-deploy smoke test against the live site (M14) | Fixed | `1df9e2a` | `test_production_without_auth_enforced_set_still_refuses_a_signed_out_caller` |
+| DEF-045 | A unit test fails on a stock Ubuntu machine because it expects a program named `python` on the PATH, which Ubuntu does not provide | NFR-MNT-01 | S4 | P3 | clean virtual machine run (M15) | Fixed | `[COMMIT HASH]` | `test_the_python_running_this_test_can_be_found_by_name` |
 
 ---
 
@@ -414,3 +415,11 @@ Environment for all unless stated: Windows 11, Python 3.11.8, SQLite 3.43.1, fak
 - **Evidence:** the smoke test output `FAIL /dispatcher: answered 200 while signed out, so the sign-in is OFF (expected 401)`; `tests/integration/test_production_gate.py` (5 tests fail before the fix).
 - **Severity S2:** on the public internet anyone could approve or override; it was reachable for about ten minutes and held only demo data, and it was closed at once by adding `AUTH_ENFORCED=1` to the host's settings; **Priority P1:** fixed the same evening, before submission.
 - **Traceability and status:** FR-AUTH-01, DEF-018 (the same class, in the default start path); Fixed (the gate is always on when `APP_ENV=production`). Owner: Ben.
+
+### DEF-045 — A unit test assumes `python` is on the PATH
+- **Environment:** commit `2a6ca3e`; a clean Ubuntu 24.04.5 virtual machine (WSL2), Python 3.12.3, project virtual environment not activated (`./script/test` calls the environment's interpreter by path); 2026-12-07.
+- **Steps:** 1. Clone the repository on a stock Ubuntu machine. 2. `./script/bootstrap`. 3. `./script/test`.
+- **Expected vs actual:** Expected: the whole suite passes on a clean machine (NFR-MNT-01, the documented setup path). Actual: 954 passed and 1 failed: `tests/unit/test_exe.py::test_the_python_running_this_test_can_be_found_by_name` raised `ProgramNotFound: 'python' was not found in any absolute PATH entry`. The code under test (`tools/exe.py`) behaved as designed; the test asked for a program by the interpreter's file name (`python`) while the machine's PATH only holds `python3`.
+- **Evidence:** the VM run recorded in `docs/evidence/m15-clean-vm-run.md`; on the same VM on 2026-12-07 the old test failed (1 failed, 5 passed) and the fixed test passed (6 passed). On Windows and in CI the old test passed, because `python` is on their PATH, so the automated regression proof (`tools/verify_regression.py`) cannot show it failing; this one is proven by the two VM runs above, by hand.
+- **Severity S4:** a test fails on a clean machine, but no product behaviour is wrong and CI is green; **Priority P3:** a one-test fix, done because a clean-machine run is a deliverable. (Proposed by the assistant and confirmed by the author on 2026-12-07.)
+- **Traceability and status:** NFR-MNT-01 (a clean checkout runs the suite); Fixed (the test now puts the running interpreter's folder on the PATH for the duration of the test). Owner: Ben.
