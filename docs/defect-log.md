@@ -57,7 +57,7 @@ Environment for all unless stated: Windows 11, Python 3.11.8, SQLite 3.43.1, fak
 | DEF-042 | In production the session cookie is Secure only when the app itself sees HTTPS; behind a hosting proxy that ends TLS it is sent without the Secure flag | NFR-SEC (area 3) | S4 | P3 | Milestone 14 deployment planning | Fixed | `0c50166` | `test_production_sets_the_secure_flag_on_the_session_cookie_over_plain_http` |
 | DEF-043 | `script/bootstrap` was committed without the executable bit, so the fresh-install CI job failed with 'Permission denied' on Linux | NFR-MNT-01 | S3 | P2 | fresh-install CI job (M14) | Fixed | `2fe0e3f` | `test_every_script_is_executable_in_git` |
 | DEF-044 | In production the sign-in is off unless the host also sets AUTH_ENFORCED=1: the first hosted deployment served the dispatcher console to a signed-out caller | FR-AUTH-01 | S2 | P1 | post-deploy smoke test against the live site (M14) | Fixed | `1df9e2a` | `test_production_without_auth_enforced_set_still_refuses_a_signed_out_caller` |
-| DEF-045 | A unit test fails on a stock Ubuntu machine because it expects a program named `python` on the PATH, which Ubuntu does not provide | NFR-MNT-01 | S4 | P3 | clean virtual machine run (M15) | Fixed | `[COMMIT HASH]` | `test_the_python_running_this_test_can_be_found_by_name` |
+| DEF-045 | A unit test fails on a stock Ubuntu machine because it expects a program named `python` on the PATH, which Ubuntu does not provide | NFR-MNT-01 | S4 | P3 | clean virtual machine run (M15) | Fixed | `5dcbbb6` | `test_the_python_running_this_test_can_be_found_by_name` |
 
 ---
 

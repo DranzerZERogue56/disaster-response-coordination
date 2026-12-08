@@ -176,6 +176,7 @@ def main():
         "",
         "- The classifier is a rules-based fake. Nothing here says a real language model will classify correctly or fast enough (`docs/measurements.md`).",
         "- Several \"fails before the fix\" proofs for the older defects are collection errors because the fixed feature did not exist yet; for DEF-009 to DEF-012 the hostile-data cases give the assertion-level proof (see `docs/regression-proof.md`).",
+        "- DEF-045 (a test that assumed `python` is on the PATH) is Fixed but is not in the automated count above: Windows and CI have `python` on the PATH, so `tools/verify_regression.py` cannot show its test failing. It is proven by hand, on a clean Ubuntu virtual machine, where the old test failed and the fixed test passed (`docs/defect-log.md`, `docs/evidence/m15-clean-vm-run.md`).",
         "- CI on the final pushed commit is checked after pushing: " + ci + ".",
         "",
     ]

@@ -42,12 +42,12 @@
 - Name each requirement as it appears: FR-AUTH-01, FR-AGENT-03, FR-RES-01, FR-RES-03, FR-RES-02 and FR-AUDIT-02.
 
 ## Slide 9: Evidence 1, the tests
-- 944 tests pass at 96.26% line coverage (the gate is 90%); 29 of 31 Musts verified. [`docs/test-results.md`, 2026-12-06]
-- Every fixed defect has a test that failed before the fix: 44 of 44. [`docs/regression-proof.md`]
+- 958 tests pass at 96.26% line coverage (the gate is 90%); 29 of 31 Musts verified. [`docs/test-results.md`, 2026-12-07]
+- Every fixed defect has a test that failed before the fix: 44 of 44 by the automated proof, and the 45th (DEF-045) by hand on a clean machine. [`docs/regression-proof.md`, `docs/defect-log.md`]
 - Say what is NOT tested before anyone asks: the two GPU Musts, real notifications, and the keyboard check was self-reported.
 
 ## Slide 10: Evidence 2, the defects
-- 44 logged, 40 fixed, 3 open, 1 will-not-fix; by severity S2 11, S3 21, S4 12; no S1. [`docs/defect-log.md`]
+- 45 logged, 41 fixed, 3 open, 1 will-not-fix; by severity S2 11, S3 21, S4 13; no S1. [`docs/defect-log.md`]
 - No S1 or S2 defect is still open. The worst open one is DEF-017: nothing is sent to a responder.
 
 ## Slide 11: Evidence 3, a measured number

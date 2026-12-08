@@ -1,6 +1,6 @@
 {
-  "TESTS": "944",
+  "TESTS": "958",
   "COVERAGE": "96.26",
-  "TESTS_DATE": "2026-12-06 (commit 004db90)",
-  "CI_LINE": "green on Python 3.11 and 3.12 at the v1.0.0 tag"
+  "TESTS_DATE": "2026-12-07 (commit a613999)",
+  "CI_LINE": "green on Python 3.11 and 3.12 on main, commit a613999"
 }

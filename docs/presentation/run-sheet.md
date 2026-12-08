@@ -12,7 +12,7 @@ Decisions behind these numbers were made by the author on 2026-12-02 (total 29:0
 | 4 | Architecture picture | 3.0 | 10:00 | 5 | The database enforces the rules too, so even a bug in my code cannot double-book a crew. | KEEP |
 | 5 | The two decisions that mattered | 3.0 | 13:00 | 6-7 | I chose SQLite for a quick install and phone codes for a sign-in that works offline, and each one had a cost. | CUT one |
 | 6 | Live demo | 6.0 | 19:00 | 8 | In six steps you will see a sign-in, a held proposal, an approval, and the system refusing to double-book. | KEEP |
-| 7 | Evidence: tests, defects, measured number | 4.0 | 23:00 | 9-11 | Forty-four defects found, forty fixed, and the worst one still open is that nothing is sent to a responder. | KEEP |
+| 7 | Evidence: tests, defects, measured number | 4.0 | 23:00 | 9-11 | Forty-five defects found, forty-one fixed, and the worst one still open is that nothing is sent to a responder. | KEEP |
 | 8 | What did not get done | 1.5 | 24:30 | 12 | I did not verify the GPU targets, build real notifications, or give field callers a key. | KEEP |
 | 9 | Lessons / next 240 hours | 1.5 | 26:00 | 13 | With 240 more hours I would put more rules where code cannot skip them. | CUT |
 | 10 | Questions | 3.0 | 29:00 | 14 (+ back-pocket 15-18) | I will take questions now, and where I do not know, I will say so. | KEEP |
