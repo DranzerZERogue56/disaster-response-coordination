@@ -2,7 +2,14 @@
 
 > Decision support for an emergency dispatcher: field reports go in, the system proposes which responder unit to send and how sure it is, and a person approves, modifies or rejects the proposal.
 
-**Status:** Working on one machine over plain `http://127.0.0.1`, with a local SQLite database. Not working yet: a real notification channel (approving records a database row, DEF-017), HTTPS, a map, team-size simulation and a report generator. Open defects are listed in `docs/defect-log.md`.
+![CI](https://github.com/DranzerZERogue56/disaster-response-coordination/actions/workflows/ci.yml/badge.svg?branch=main)
+
+**Status:** Working on one machine over plain `http://127.0.0.1`, with a local SQLite database, and as a free demo at https://drazer886.pythonanywhere.com (a PythonAnywhere free account; it costs nothing to keep up, expires monthly unless someone presses Extend, and was checked on 2026-11-29; how it is deployed and rolled back: `docs/deployment.md`, `docs/runbook.md`). The pipeline that runs the full suite is `.github/workflows/ci.yml`; its runs are on the repository's Actions page.
+**Known gaps, disclosed first:**
+- Two of the 31 Must requirements are **not verified**: FR-INFER-02 and NFR-PERF-01 name a 24 GB GPU and a real model that were not available (`docs/test-results.md`, CR-014). The other 29 are verified.
+- **DEF-017** (S3): approving records a database row; nothing is sent to a responder. **DEF-032** (S3): with the sign-in on, field reports, the scenario tool and node heartbeats over HTTP are refused. **DEF-020** (S4): a report dated in the year 2099 is accepted.
+- No HTTPS of its own (the free demo's host ends it; CR-013), no map, no team-size simulation, no report generator.
+- Every defect, with severity and priority, is in `docs/defect-log.md`.
 **Built by:** Dranzer Rogue, solo senior capstone, CSC 4950, Fall 2026.
 
 ## 1. What this is and who it is for
@@ -84,7 +91,7 @@ Stop the app with Ctrl+C in the window where `./script/start` runs.
 ./script/test
 ```
 
-Expected on the latest run (2026-11-29, merged Milestone 14 branch): `918 passed`, `Total coverage: 96.19%` and `Required test coverage of 90% reached`, in about 7 minutes (the count grows as tests are added). The command fails if line coverage of `src/` drops below 90%. Other checks CI runs: `./script/lint` prints `All checks passed!`, `./script/secrets-check` prints `secrets check: 0 matches across N tracked files`, `./script/build` prints `build ok`, `./script/smoke` ends with `smoke: all checks passed`. Known failing or skipped tests: none.
+Expected on the latest recorded run (2026-12-07, commit `f4c36f0`, `docs/test-results.md`): `976 passed`, `Total coverage: 96.26%` and `Required test coverage of 90% reached`, in about 8 minutes (the count grows as tests are added). The command fails if line coverage of `src/` drops below 90%. Other checks CI runs: `./script/lint` prints `All checks passed!`, `./script/secrets-check` prints `secrets check: 0 matches across N tracked files`, `./script/build` prints `build ok`, `./script/smoke` ends with `smoke: all checks passed`. Known failing or skipped tests: none.
 
 ## 8. Project layout
 
@@ -117,5 +124,25 @@ docs/           specification, architecture, runbook, onboarding, decision recor
 SPDX-License-Identifier: MIT. See `LICENSE`. Third-party licences and the obligations they carry are in `THIRD-PARTY-NOTICES.md`; the machine-readable dependency inventory is `docs/sbom.cdx.json`. Regenerate both with `python tools/make_notices.py` (CI fails if they are stale).
 
 ## 11. Contact and further reading
+
+### Document index
+
+| Graded artifact | Where it is |
+|---|---|
+| Working software | `src/`, `migrations/`, `script/` (this README runs it) |
+| Requirements specification | `docs/requirements.md`; traceability `docs/traceability.csv` and `docs/requirements-traceability.csv` |
+| Technical specification | `docs/architecture.md` (start with section 0), diagrams in `docs/diagrams/` |
+| Architecture decision records | `docs/adr/` (index `docs/adr/README.md`) |
+| Test plan, suite and results | `docs/test-plan.md`, `tests/`, `docs/test-results.md` (includes the clean-machine record) |
+| Defect log | `docs/defect-log.md` |
+| README | this file |
+| Runbook and handoff guide | `docs/runbook.md`, `docs/handoff.md`, `docs/onboarding.md` |
+| Hours log | `docs/hours-log.csv` |
+| Change control | `docs/change-requests/`, the change table in `CHANGELOG.md`, `LICENSE` |
+| AI usage log and integrity statement | `docs/ai-usage.md` |
+| Retrospective | `docs/retrospective.md` |
+| Earlier planning | `docs/charter.md`, `docs/baseline.md`, `docs/plan.md`, `docs/risk-register.md`, `docs/review/` |
+
+### Contact and more documents
 
 Open an issue at https://github.com/DranzerZERogue56/disaster-response-coordination. Architecture: `docs/architecture.md` (start with section 0) · Operations: `docs/runbook.md` · Decisions: `docs/adr/README.md` · New here? `docs/onboarding.md` · Defects: `docs/defect-log.md` · Security reviews: `docs/security-review.md` · CI: `docs/ci-pipeline.md` · Test results: `docs/test-results.md` · Clean-machine test: `docs/clean-machine-test.md` · Handoff to a successor: `docs/handoff.md` · Deploying and rolling back: `docs/deployment.md` and the rollback section of `docs/runbook.md` · Cutting a release: `docs/release-checklist.md` · AI usage: `docs/ai-usage.md` · The original project description: `PROJECT.md`; weekly schedule `CALENDAR.md`.

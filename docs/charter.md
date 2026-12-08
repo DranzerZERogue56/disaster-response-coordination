@@ -2,7 +2,7 @@
 
 > **Scaffold status:** placeholder structure, not the real course
 > template. Replace with the real `charter-template.md` from Canvas once
-> it's downloaded into `HW-Files/` (see `HW-Files/currentHW.md` step 0) — section
+> it's downloaded — section
 > numbers/names below are a best guess from the assignment description
 > and may not match exactly.
 >
