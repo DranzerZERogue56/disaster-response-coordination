@@ -85,3 +85,60 @@ def test_the_server_answers_localhost_only_serves_slides_and_saves_a_pass_and_a_
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_the_plan_knows_the_recorded_demo_and_where_each_step_starts():
+    demo = dash.build_plan()["demo"]
+    assert demo["available"] is True
+    assert [s["n"] for s in demo["steps"]] == [1, 2, 3, 4, 5, 6]
+    assert [s["start"] for s in demo["steps"]] == sorted(s["start"] for s in demo["steps"])  # the cut points only go forward
+
+
+def test_a_byte_range_is_read_safely():
+    assert dash.byte_range("bytes=0-99", 1000) == (0, 99)
+    assert dash.byte_range("bytes=900-", 1000) == (900, 999)
+    assert dash.byte_range("bytes=-100", 1000) == (900, 999)
+    assert dash.byte_range("bytes=0-99999", 1000) == (0, 999)
+    for bad in (None, "", "bytes=", "bytes=-", "bytes=2000-", "bytes=50-10", "items=0-1", "bytes=0-1,5-9", "bytes=a-b"):
+        assert dash.byte_range(bad, 1000) is None
+
+
+def test_the_captions_are_served_as_webvtt():
+    vtt = dash.srt_to_vtt("1\r\n00:00:00,000 --> 00:00:03,500\r\nHello\r\n")
+    assert vtt.startswith("WEBVTT\n\n") and "00:00:00.000 --> 00:00:03.500" in vtt and "," not in vtt.split("\n")[3]
+
+
+def test_the_server_plays_the_recording_with_ranges_and_serves_nothing_else_from_demo(tmp_path, monkeypatch):
+    video = tmp_path / "demo.mp4"
+    video.write_bytes(bytes(range(256)) * 4)
+    monkeypatch.setattr(dash, "DEMO_VIDEO", video)
+    monkeypatch.setattr(dash, "DEMO_CAPTIONS", tmp_path / "demo.srt")
+    (tmp_path / "demo.srt").write_text("1\n00:00:00,000 --> 00:00:01,000\nHi\n", encoding="utf-8")
+    server = ThreadingHTTPServer(("127.0.0.1", 0), dash.Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    port = server.server_address[1]
+    try:
+        def get(path, headers=None, host="127.0.0.1"):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            conn.request("GET", path, headers={"Host": f"{host}:{port}", **(headers or {})})
+            response = conn.getresponse()
+            return response.status, dict(response.getheaders()), response.read()
+
+        status, headers, body = get("/demo/demo-fallback.mp4")
+        assert status == 200 and headers["Content-Type"] == "video/mp4" and headers["Accept-Ranges"] == "bytes" and len(body) == 1024
+        status, headers, body = get("/demo/demo-fallback.mp4", {"Range": "bytes=10-19"})
+        assert status == 206 and headers["Content-Range"] == "bytes 10-19/1024" and body == bytes(range(10, 20))
+        assert get("/demo/demo-fallback.mp4", host="evil.example")[0] == 400
+        assert get("/demo/demo-fallback.vtt")[2].startswith(b"WEBVTT")
+        for other in ("/demo/other.mp4", "/demo/../README.md", "/demo/"):
+            assert get(other)[0] == 404
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_the_page_has_a_play_demo_button_that_plays_inside_the_stage():
+    page = dash.PAGE_FILE.read_text(encoding="utf-8")
+    assert 'id="demoBtn"' in page and 'id="demoLayer"' in page and "/demo/demo-fallback.vtt" in page
+    stage = page[page.index('<div id="stage">'):page.index('<div id="strip">')]
+    assert 'id="demoLayer"' in stage, "the player must be inside the stage, or a stage-only recording would not show it"

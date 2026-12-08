@@ -29,6 +29,8 @@ LOG = PRES / "rehearsal-log.csv"
 REC_REPO = PRES / "rehearsals"
 REC_LOCAL = Path.home() / "Videos" / "Capstone Rehearsals"
 PAGE_FILE = Path(__file__).resolve().parent / "presenter_dashboard.html"
+DEMO_VIDEO = PRES / "demo-fallback.mp4"
+DEMO_CAPTIONS = PRES / "demo-fallback.srt"
 HEADER = ["pass", "section", "planned_min", "actual_min", "note"]
 ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
 MAX_RECORDING_BYTES = 600 * 1024 * 1024
@@ -91,7 +93,37 @@ def build_plan(pres=PRES):
             by_number[10]["qa"].append({"n": row[0], "q": row[1], "a": row[2], "pointer": row[3]})
     cut_text = run.split("## If running behind, cut in this order", 1)[-1].split("## Status", 1)[0]
     cut = [re.sub(r"^\d\.\s*", "", line.strip()) for line in cut_text.splitlines() if re.match(r"\d\.", line.strip())]
-    return {"sections": sections, "slides": slides, "cutOrder": cut, "totalPlanned": round(sum(s["planned"] for s in sections), 2), "nextPass": next_pass(LOG), "lastPassSlide": LAST_PASS_SLIDE}
+    return {"sections": sections, "slides": slides, "demo": demo_info(by_number.get(6, {}).get("steps", []), pres), "cutOrder": cut, "totalPlanned": round(sum(s["planned"] for s in sections), 2), "nextPass": next_pass(LOG), "lastPassSlide": LAST_PASS_SLIDE}
+
+
+def demo_info(steps, pres=PRES):
+    """The recorded demo: is the file there, and where does each step start (the first m:ss in the step's failure column)."""
+    found = []
+    for step in steps:
+        match = re.search(r"(\d+):(\d{2})", step.get("fail", ""))
+        if match:
+            found.append({"n": int(step["n"]), "start": int(match.group(1)) * 60 + int(match.group(2))})
+    return {"available": (pres / "demo-fallback.mp4").is_file(), "steps": found}
+
+
+def srt_to_vtt(text):
+    """The captions file the recording was made with, as WebVTT (a browser's <track> needs that form)."""
+    body = re.sub(r"(\d\d:\d\d:\d\d),(\d{3})", r"\1.\2", text.replace("\r\n", "\n"))
+    return "WEBVTT\n\n" + body
+
+
+def byte_range(header, size):
+    """Parse one `Range: bytes=a-b` header into (start, end), or None when it is absent, malformed or outside the file."""
+    match = re.fullmatch(r"bytes=(\d*)-(\d*)", (header or "").strip())
+    if not match or not (match.group(1) or match.group(2)):
+        return None
+    if match.group(1):
+        start = int(match.group(1))
+        end = int(match.group(2)) if match.group(2) else size - 1
+    else:  # the last N bytes
+        start, end = max(0, size - int(match.group(2))), size - 1
+    end = min(end, size - 1)
+    return (start, end) if 0 <= start <= end else None
 
 
 def next_pass(path=None):
@@ -179,6 +211,25 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _send_video(self, path):
+        """The recording, with Range support so the browser can seek to a step. Only this one file is ever served from here."""
+        size = path.stat().st_size
+        wanted = byte_range(self.headers.get("Range"), size)
+        start, end = wanted if wanted else (0, size - 1)
+        with path.open("rb") as handle:
+            handle.seek(start)
+            data = handle.read(end - start + 1)
+        self.send_response(206 if wanted else 200)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        if wanted:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self):  # noqa: N802
         if not self._host_ok():
             return self._send(400, "bad host", "text/plain")
@@ -191,6 +242,10 @@ class Handler(BaseHTTPRequestHandler):
         if match:
             html = slide_html(int(match.group(1)))
             return self._send(200, html, "text/html; charset=utf-8") if html else self._send(404, "no such slide", "text/plain")
+        if path == "/demo/demo-fallback.mp4" and DEMO_VIDEO.is_file():
+            return self._send_video(DEMO_VIDEO)
+        if path == "/demo/demo-fallback.vtt" and DEMO_CAPTIONS.is_file():
+            return self._send(200, srt_to_vtt(DEMO_CAPTIONS.read_text(encoding="utf-8")), "text/vtt; charset=utf-8")
         asset = deck_asset(path)
         if asset:
             return self._send(200, asset[0].read_bytes(), asset[1])

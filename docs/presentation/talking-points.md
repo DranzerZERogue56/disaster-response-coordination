@@ -42,18 +42,17 @@
 - Name each requirement as it appears: FR-AUTH-01, FR-AGENT-03, FR-RES-01, FR-RES-03, FR-RES-02 and FR-AUDIT-02.
 
 ## Slide 9: Evidence 1, the tests
-- 958 tests pass at 96.26% line coverage (the gate is 90%); 29 of 31 Musts verified. [`docs/test-results.md`, 2026-12-07]
-- Every fixed defect has a test that failed before the fix: 44 of 44 by the automated proof, and the 45th (DEF-045) by hand on a clean machine. [`docs/regression-proof.md`, `docs/defect-log.md`]
-- Say what is NOT tested before anyone asks: the two GPU Musts, real notifications, and the keyboard check was self-reported.
+- One number: 958 tests pass and 29 of 31 Musts are verified. [`docs/test-results.md`, 2026-12-07]
+- Say what is NOT tested before anyone asks: the two GPU Musts and real notifications.
+- (Cut after pass 1, to save time: the coverage gate, the regression-proof count and the self-reported keyboard check; they stay on the slide and in the Q&A.)
 
 ## Slide 10: Evidence 2, the defects
-- 45 logged, 41 fixed, 3 open, 1 will-not-fix; by severity S2 11, S3 21, S4 13; no S1. [`docs/defect-log.md`]
-- No S1 or S2 defect is still open. The worst open one is DEF-017: nothing is sent to a responder.
+- One number: 45 logged, 41 fixed. The worst open one is DEF-017: nothing is sent to a responder. [`docs/defect-log.md`]
+- (Cut after pass 1: the severity breakdown, which is in the table on the slide.)
 
 ## Slide 11: Evidence 3, a measured number
-- NFR-REL-01: a dead node is detected within 30 seconds of its missed heartbeat. Measured p50 20.74 s and p95 20.99 s over 20 trials, with 20 real processes killed together. [`docs/performance.md` row 2, measured 2026-11-15]
-- Be exact about the margin: kill-to-alert was 29.06 s in every trial, under 30 by only 0.94 s; that figure includes up to one heartbeat interval before the miss.
-- Name the method and the date; the target asked for 5 trials and 20 were run.
+- One number: a dead node is detected in about 21 seconds (p95 20.99 s) against a 30-second target, 20 trials, measured 2026-11-15. [`docs/performance.md` row 2]
+- (Cut after pass 1: the 29.06 s kill-to-alert margin and the trial-count aside; they are on the slide and in `docs/performance.md`, and you can answer them if asked.)
 
 ## Slide 12: What did not get done
 - Three items, each with an ID, a blocker and an hour estimate. [`not-done.md`]

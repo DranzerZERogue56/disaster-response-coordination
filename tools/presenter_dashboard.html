@@ -32,6 +32,11 @@
  .src { font-size:13px; color:#9fb0c7; }
  input[type=text] { width:100%; background:#0f1a2e; color:#e8eef7; border:1px solid #263349; border-radius:6px; padding:5px; font:inherit; }
  .rec { color:#f87171; font-weight:600; }
+ #demoLayer { position:absolute; inset:0; background:#000; display:flex; flex-direction:column; z-index:5; }
+ #demoLayer[hidden] { display:none; }
+ #demoVideo { flex:1 1 auto; min-height:0; width:100%; background:#000; }
+ #demoSteps { flex:0 0 auto; display:flex; gap:6px; align-items:center; flex-wrap:wrap; padding:6px 10px; background:#101a2e; font-size:13px; }
+ #demoSteps button { padding:2px 9px; font-size:13px; }
 </style></head><body>
 <header>
   <h1>Presenter backboard</h1>
@@ -43,11 +48,16 @@
   <button id="start" class="primary">Start pass (S)</button>
   <button id="finish" disabled>Finish now</button>
   <button id="discard" disabled>Discard (Esc)</button>
+  <button id="demoBtn" title="Play the recorded six-step demo inside the slide stage (key D)">Play demo (D)</button>
   <span id="status" class="muted"></span>
 </header>
 <main>
   <div id="left">
-    <div id="stage"><iframe id="frame" title="slide" src="about:blank"></iframe></div>
+    <div id="stage"><iframe id="frame" title="slide" src="about:blank"></iframe>
+      <div id="demoLayer" hidden>
+        <video id="demoVideo" controls preload="metadata" src="/demo/demo-fallback.mp4"><track kind="captions" src="/demo/demo-fallback.vtt" srclang="en" label="Captions"></video>
+        <div id="demoSteps"></div>
+      </div></div>
     <div id="strip"></div>
     <div class="muted" style="font-size:13px">Space or Right arrow: next slide &middot; Backspace or Left arrow: previous &middot; the recording shows only the stage above</div>
   </div>
@@ -187,8 +197,32 @@ function discard() {
   show(0);
 }
 $('start').onclick = start; $('finish').onclick = finish; $('discard').onclick = discard;
+
+// The recorded demo plays inside the stage, so a rehearsal recording that crops to the stage shows it too.
+// Cut points come from the demo script's failure column (docs/presentation/demo-script.md).
+const demoOpen = () => !$('demoLayer').hidden;
+function openDemo() {
+  if (!plan.demo || !plan.demo.available) { $('status').textContent = 'The demo recording (docs/presentation/demo-fallback.mp4) is missing.'; return; }
+  $('demoSteps').innerHTML = '<span class="muted">Jump to step:</span>' + plan.demo.steps.map(t => `<button data-t="${t.start}">${t.n} (${fmt(t.start)})</button>`).join('') +
+    '<span class="muted">Space play/pause &middot; 1-6 steps &middot; D or Esc closes</span>';
+  document.querySelectorAll('#demoSteps button').forEach(b => b.onclick = () => seekDemo(+b.dataset.t));
+  $('demoLayer').hidden = false; $('demoBtn').textContent = 'Close demo (D)';
+  $('demoVideo').currentTime = 0; $('demoVideo').play().catch(() => {});
+}
+function closeDemo() { $('demoVideo').pause(); $('demoLayer').hidden = true; $('demoBtn').textContent = 'Play demo (D)'; }
+function seekDemo(t) { $('demoVideo').currentTime = t; $('demoVideo').play().catch(() => {}); }
+function toggleDemo() { demoOpen() ? closeDemo() : openDemo(); }
+$('demoBtn').onclick = toggleDemo;
 document.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+  if (e.key === 'd' || e.key === 'D') { toggleDemo(); return; }
+  if (demoOpen()) {
+    const v = $('demoVideo');
+    if (e.code === 'Space') { e.preventDefault(); v.paused ? v.play() : v.pause(); }
+    else if (e.key === 'Escape') closeDemo();
+    else if (/^[1-9]$/.test(e.key) && plan.demo.steps[+e.key - 1]) seekDemo(plan.demo.steps[+e.key - 1].start);
+    return;
+  }
   if (e.code === 'Space' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
   else if (e.key === 'Backspace' || e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
   else if (e.key === 's' && !run) start();
