@@ -12,12 +12,12 @@ Ten questions the committee is likely to ask, a one-sentence answer to each, and
 | 6 | Isn't this just a demo, since nothing is actually sent to a responder? | Yes, approving only records a notification row: that is DEF-017, the worst open defect, and a real channel is an estimated 8 to 16 hours of work. | Slide 12; `docs/presentation/not-done.md` |
 | 7 | What did an AI assistant actually contribute to this project? | An assistant drafted code, tests and documents under my direction, and I decided, reviewed and verified them; every use is logged in `docs/ai-usage.md`. | `docs/ai-usage.md` |
 | 8 | Your hosted demo has a login but no HTTPS design of your own. Is that acceptable? | The host ends HTTPS in front of the app and my production cookie is Secure-only, but my own HTTPS design is deferred (CR-013), which I list as a known issue. | Slide 17; `docs/deployment.md`; `CHANGELOG.md` |
-| 9 | A count of 958 tests proves nothing. What do they prove? | The count matters less than the rule: every fixed defect has a test that failed before the fix (44 of 44 in the automated proof; the 45th, DEF-045, was proven by hand on a clean machine), and 29 of the 31 Must requirements are verified through their written acceptance criteria. | Slide 9; `docs/regression-proof.md`; `docs/test-results.md` |
+| 9 | A count of 976 tests proves nothing. What do they prove? | The count matters less than the rule: every fixed defect has a test that failed before the fix (44 of 44 in the automated proof; the 45th, DEF-045, was proven by hand on a clean machine), and 29 of the 31 Must requirements are verified through their written acceptance criteria. | Slide 9; `docs/regression-proof.md`; `docs/test-results.md` |
 | 10 | If you had 240 more hours, what would you do first? | Build the real notification channel and a service key for field callers, because those are the two open S3 defects. | Slide 12; `docs/presentation/not-done.md` |
 
 ## Notes for the author
 
 - Each answer is one sentence so it can be said in about ten seconds; the second sentence, if asked, comes from the file in the last column.
 - Questions 2, 4 and 3 are the three topics you required. Question 1 is the hardest one, with the stance you chose: concede and scope it.
-- Numbers to re-check before the talk: the p95 of 1.2 s (`docs/performance.md`, row 1), 44 of 44 (`docs/regression-proof.md`), 958 (the count in `docs/test-results.md`, run 2026-12-07 on commit `a613999`).
+- Numbers to re-check before the talk: the p95 of 1.2 s (`docs/performance.md`, row 1), 44 of 44 (`docs/regression-proof.md`), 976 (the count in `docs/test-results.md`, run 2026-12-07 on commit `f4c36f0`).
 - Question 5 states a gap the repository does not measure. If you would rather not say "I have not measured how often it is wrong", say what you did measure instead and name the file.

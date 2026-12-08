@@ -42,7 +42,7 @@
 - Name each requirement as it appears: FR-AUTH-01, FR-AGENT-03, FR-RES-01, FR-RES-03, FR-RES-02 and FR-AUDIT-02.
 
 ## Slide 9: Evidence 1, the tests
-- One number: 958 tests pass and 29 of 31 Musts are verified. [`docs/test-results.md`, 2026-12-07]
+- One number: 976 tests pass and 29 of 31 Musts are verified. [`docs/test-results.md`, 2026-12-07]
 - Say what is NOT tested before anyone asks: the two GPU Musts and real notifications.
 - (Cut after pass 1, to save time: the coverage gate, the regression-proof count and the self-reported keyboard check; they stay on the slide and in the Q&A.)
 
