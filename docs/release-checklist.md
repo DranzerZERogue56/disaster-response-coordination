@@ -45,6 +45,6 @@ Filled on 2026-12-07 only from times GitHub recorded (the tag's date, the CI run
 
 ## What the workflow does and does not prove
 
-It proves that on the tagged commit lint, tests and build pass, that the tag is annotated, that notes exist and carry no draft marker, and that the attached checksum matches the attached archive. It does not prove that the notes are true, that the app works on a machine other than the runner, or that a deployment succeeded: steps 8 and 9 and `docs/deployment.md` cover those.
+It proves that on the tagged commit lint, tests and build pass, that the tag is annotated, that notes exist and carry no draft marker, and that the attached checksum matches the attached archive. It does not prove that the notes are true, that the app works on a machine other than the runner, or that a deployment succeeded: steps 8 and 9 and `docs/deployment.md` cover those. The job `smoke-deployed` runs `tools/smoke_remote.py` against the deployed address after the release is published: it shows the live site is healthy and refuses a signed-out caller, not that the live site is running this tag.
 
 The release job is the only place in the repository's workflows with a write permission (`contents: write`, for creating the release). A hygiene test fails if any other job or scope gets one.

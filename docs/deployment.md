@@ -53,6 +53,14 @@ To move to a different tag later, stop the app and see `docs/runbook.md` section
 - Sign-in events: rows in the `auth_events` table of the database.
 - Test and capture records: `docs/evidence/`.
 
+### Monitoring (added 2026-12-07)
+
+- **Health endpoint:** `GET /healthz` answers `{"status":"ok"}` with HTTP 200.
+- **Check:** `.github/workflows/monitor.yml` runs `tools/smoke_remote.py` against the deployed address every six hours (and on demand from the Actions tab). The release workflow runs the same check after a release is published (job `smoke-deployed`). The address is the repository variable `DEPLOYED_URL`, or the author's PythonAnywhere demo if it is not set.
+- **Log destination somebody other than the author can read:** each run's log in the repository's Actions tab. The repository is public, so anyone with a GitHub account can open it.
+- **Alert:** a failed run turns red, and GitHub emails the person who last edited the schedule line in `monitor.yml` (and anyone watching the repository's Actions). It has not yet been proven by a real failure: until one happens, this is how GitHub documents it, not something observed here.
+- **Limits:** GitHub switches scheduled workflows off after 60 days without repository activity; and the free PythonAnywhere demo expires after a month unless Extend is pressed, which turns the check red on purpose.
+
 There is no log shipping, rotation or retention. On the hosted demo the host's own pages hold the logs: [TAG REDEPLOY: the names of the Web-tab log links, as the author sees them, are to be written here]. No log destination other than the author's account exists.
 
 ## 5. Hosting options
@@ -122,7 +130,7 @@ The hosted demo is a free account with a one-month expiry and one web app. If it
 
 ## 7. Proof of reproduction
 
-Three environments are recorded below: a bare Debian container (the author's laptop), a GitHub-hosted runner (CI), and a clean Ubuntu virtual machine (the author's laptop, 2026-12-07). The independent run by a second person (`docs/clean-machine-test.md`, run 2) is not done yet.
+Three environments are recorded below: a bare Debian container (the author's laptop), a GitHub-hosted runner (CI), and a clean Ubuntu virtual machine (the author's laptop, 2026-12-07). Run 2 of `docs/clean-machine-test.md` was recorded on the clean virtual machine below; a run by a second person has not been done.
 
 Do not write anything in the table below that was not observed. A field that was not recorded says "not recorded".
 
@@ -164,4 +172,4 @@ The full unedited transcript is `docs/evidence/m14-container-proof-and-rollback.
 
 Full record: `docs/evidence/m15-clean-vm-run.md`.
 
-Related evidence that already exists and is not a substitute for this table: `docs/clean-machine-test.md` (run 1, by a tester who was not the author, on 2026-11-21: a partial run that was not timed; run 2 on the final documentation is still to do) and `docs/evidence/m13-command-outputs.md` (the recorded run of every documented command on 2026-11-23).
+Related evidence that already exists and is not a substitute for this table: `docs/clean-machine-test.md` (run 1, by a tester who was not the author, on 2026-11-21: a partial run that was not timed; run 2, on a clean virtual machine, 2026-12-07) and `docs/evidence/m13-command-outputs.md` (the recorded run of every documented command on 2026-11-23).

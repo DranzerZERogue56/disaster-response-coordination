@@ -134,8 +134,35 @@ def test_the_release_workflow_runs_only_for_pushed_version_tags():
 
 def test_the_release_workflow_has_a_verify_job_and_a_release_job_that_needs_it():
     jobs = jobs_of(text(RELEASE))
-    assert list(jobs) == ["verify", "release"]
+    assert list(jobs) == ["verify", "release", "smoke-deployed"]
     assert re.search(r"^    needs:\s*verify\s*$", jobs["release"], re.M)
+
+
+def test_the_release_smoke_tests_the_deployed_system_after_the_release_is_published():
+    jobs = jobs_of(text(RELEASE))
+    assert re.search(r"^    needs:\s*release\s*$", jobs["smoke-deployed"], re.M)
+    assert 'tools/smoke_remote.py "$DEPLOYED_URL"' in jobs["smoke-deployed"]
+    assert "127.0.0.1" not in jobs["smoke-deployed"] and "localhost" not in jobs["smoke-deployed"]
+    assert "write" not in jobs["smoke-deployed"]
+
+
+MONITOR = ROOT / ".github" / "workflows" / "monitor.yml"
+
+
+def test_the_monitor_workflow_runs_on_a_schedule_and_on_demand_and_only_reads_the_repository():
+    body = text(MONITOR)
+    on = re.search(r"^on:\s*\n((?:[ \t]+.*\n)+)", body, re.M).group(1)
+    assert re.findall(r"^  ([\w_]+):", on, re.M) == ["schedule", "workflow_dispatch"]
+    assert re.search(r"cron:\s*\"[^\"]+\"", on)
+    assert 'tools/smoke_remote.py "$DEPLOYED_URL"' in body
+    assert "pull_request" not in body and "contents: write" not in body
+
+
+def test_the_deployed_url_reaches_the_shell_only_through_an_environment_variable():
+    for workflow in (RELEASE, MONITOR):
+        for line in text(workflow).splitlines():
+            if "smoke_remote.py" in line and line.strip().startswith("run:"):
+                assert "${{" not in line, (workflow.name, line)
 
 
 def test_the_release_workflow_runs_the_same_gates_as_ci_and_requires_hashes():

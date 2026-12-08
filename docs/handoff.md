@@ -76,6 +76,7 @@ Credential check (run for this document): `python tools/secrets_scan.py` printed
 10. **Incident data is purged after 24 hours.** `src/purge/job.py` deletes reports older than 24 hours (NFR-PRIV-01), hourly (`PURGE_CHECK_SECONDS=3600`). Old demo reports vanish. The backlog item B-13 (keep a month) conflicts with the requirement as written and needs a change request first.
 11. **Rolling back to an older tag can lock people out.** Migrations are forward-only (no down step), and passwords are upgraded from scrypt to Argon2id the next time their owner signs in (`src/auth/passwords.py`, DEF-040). Code from `v0.9.0-rc.2` verifies only scrypt hashes, so any account upgraded since then cannot sign in there. See `docs/runbook.md` section 9.
 12. **The model's confidence number is not calibrated.** A real model once scored an almost empty report exactly at the auto-dispatch bar (DEF-029). Real-model answers need 85 to skip a person, and Severe or Critical severity always waits for a person. Keep that rule if you swap the model (section 6).
+13. **The live-site monitor can turn red or switch itself off.** `.github/workflows/monitor.yml` checks the deployed address every six hours. It goes red when the free PythonAnywhere app expires (press Extend on the Web tab, about monthly) and GitHub stops scheduled workflows after 60 days without repository activity (push anything, or re-enable it in the Actions tab). Set the repository variable `DEPLOYED_URL` if the address changes.
 
 ## 5. Known defects and deferred work
 

@@ -1,0 +1,30 @@
+name: Monitor the deployed system
+
+# Monitoring for the hosted demo (Milestone 14, Medium tier): every six hours, and on demand, run the same post-deploy smoke
+# test the release uses against the deployed address. Health endpoint: /healthz. Log destination: this workflow's run
+# logs in the repository's Actions tab, which anyone with read access can open (the repository is public). Alert: a failed
+# run turns red and GitHub emails the person who last edited the schedule line below (and anyone watching the repository's
+# Actions). The deployed address comes from the repository variable DEPLOYED_URL, or the author's PythonAnywhere demo.
+# Notes for a successor: GitHub switches scheduled workflows off after 60 days without repository activity; and the free
+# demo app expires after a month unless Extend is pressed, which turns this check red on purpose (docs/runbook.md).
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DEPLOYED_URL: ${{ vars.DEPLOYED_URL || 'https://drazer886.pythonanywhere.com' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Smoke test the deployed system
+        run: python3 tools/smoke_remote.py "$DEPLOYED_URL"

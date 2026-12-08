@@ -114,3 +114,21 @@ jobs:
             --notes-file "docs/release-notes/$TAG.md" \
             "dist/$name.tar.gz" \
             "dist/$name.tar.gz.sha256"
+
+  # The deployed-system smoke test (Milestone 14, Medium tier). Publishing a release does not deploy it (the host is a
+  # free PythonAnywhere account that the author updates by hand, docs/deployment.md), so this job checks that whatever is
+  # running at the deployed address is healthy and still refuses a signed-out caller. If it fails, the run goes red and
+  # GitHub tells whoever watches the repository's Actions. It uses the token read-only, like every other job but `release`.
+  smoke-deployed:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DEPLOYED_URL: ${{ vars.DEPLOYED_URL || 'https://drazer886.pythonanywhere.com' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Smoke test the deployed system
+        run: python3 tools/smoke_remote.py "$DEPLOYED_URL"

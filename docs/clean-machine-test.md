@@ -60,16 +60,18 @@ No other friction was reported to the author. The tester said it ran without a h
 |---|---|---|---|
 | 1 | `docs/backlog.md` | Added B-18, a terminal-free dispatcher dashboard, with proposed criteria for the author to confirm; to be built after Milestone 13 | see the Git history of this file |
 
-## 6. Run 2 (to do, on the final documentation)
+## 6. Run 2 (clean virtual machine, 2026-12-07)
 
-The README, runbook and onboarding guide were rewritten on 2026-11-22 after run 1, so run 1 did not exercise the submitted documents. The tester repeats the test in a fresh container, with the author silent, with the stopwatch table above filled in during the run.
+This was run on a clean VM, using a different OS, and was needed to run differently.
 
 | Field | Value |
 |---|---|
-| Date of re-run | |
-| Tester | |
-| Time to acceptance action | |
-| Remaining blockers | |
+| Date of re-run | 2026-12-07 (2026-12-08 00:34 UTC) |
+| Tester | the assistant typed the commands; the author supplied the sign-in code (not a second person) |
+| Time to acceptance action | clone 1 s, `./script/bootstrap` 23 s, healthy after 1 s (about 25 s in all) |
+| Remaining blockers | none found in the tag run; one test failed later on the same machine (DEF-045, fixed) |
+
+Record: `docs/evidence/m15-clean-vm-run.md` and `docs/deployment.md` section 7.
 
 ## 7. Statement
 
