@@ -88,6 +88,7 @@ Everything after `0.9.0-rc.2` is in this release; the same changes, in more deta
 
 ### Milestone 15 (presentation case; documentation and tooling, no product change)
 - `docs/presentation/`: run sheet (29:00, questions 3:00, demo 6:00, 18 slides), one-liner, not-done list, demo script with real expected results, Q&A prep, evidence sources, deck outline and `deck.pdf` built from `deck-src/` by `tools/build_deck.py`; rehearsal files are empty until the rehearsals happen.
+- `docs/presentation/Demo-Slides/index.html`: an offline copy of the presenter dashboard (the 18 slides with the notes beside them, one file, no server or network), written by `tools/build_demo_slides.py`; four tests.
 - `tools/demo_seed.py` and `./script/demo-seed` (the fixed reports for the live demo; four tests), `tools/make_deck_screens.py`, `tools/build_deck.py`, `tools/pace.py` (the course's rehearsal pace report), `tools/rehearse.py` (a terminal stopwatch that logs real section times), `tools/presenter_dashboard.py` and `tools/presenter_dashboard.html` (the presenter backboard on localhost: the real slides on a stage, notes and talking points beside them, section timers against the run sheet, the rehearsal log, and a recording of the stage and the voice), `tools/record_fallback.py` (records the six-step demo with narration).
 
 ### Milestone 14 follow-up (2026-12-07; deployment and handoff, no product change)

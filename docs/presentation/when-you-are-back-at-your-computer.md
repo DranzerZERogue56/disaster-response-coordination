@@ -86,6 +86,18 @@ milestone-15: presentation deck, demo script, three rehearsals logged
 2. `git push origin HW-submissions`, wait for the build to go green.
 3. Copy the commit address (for example `https://github.com/DranzerZERogue56/disaster-response-coordination/commit/<sha>`), paste it into the Canvas Milestone 15 dropbox, and add your weekly status block (Shipped / Cut / Hours / Blocked on / Ship confidence) as the submission comment.
 
+## I. The recorded presentation on YouTube (the Capstone Presentation, due Friday 2026-12-11 11:59 PM Central)
+
+The instructor's announcement of 2026-11-29 says: a talk that is not given live is graded from the recorded presentation you submit, as a YouTube link, **Public or Unlisted, never Private**. Do this after the three rehearsals, with the version of the talk you are happy with:
+
+1. Record the whole talk with the dashboard (section E) or any screen recorder, voice included; the demo-script step timestamps stay as they are.
+2. Upload it to YouTube. In YouTube Studio, set Visibility to Public or Unlisted.
+3. Open the link in a private (incognito) window where you are signed out. If it plays there, it plays for the grader.
+4. Paste the link into the Canvas Capstone Presentation dropbox, together with the deck and the demo script, and write the link in `docs/presentation/youtube-link.txt` (the repository copy; a link is not a video file).
+5. Keep `demo-fallback.mp4` (the Milestone 15 fallback) separate: it is the recording inside the repository, not the YouTube talk.
+
+`docs/presentation/Demo-Slides/index.html` is an offline copy of the dashboard's slides and notes (open it by double-click); rebuild it with `python tools/build_demo_slides.py` after any change to the slides, talking points, Q&A or demo script.
+
 ## What the assistant cannot do for you
 
 The recording, the rehearsals, the stranger test, the PythonAnywhere console steps, the hours and the words you will say. Hard tier (optional): the two-page Credibility Memo is yours alone; the assistant will not write it.
