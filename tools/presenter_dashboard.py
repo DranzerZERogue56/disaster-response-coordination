@@ -103,7 +103,9 @@ def demo_info(steps, pres=PRES):
         match = re.search(r"(\d+):(\d{2})", step.get("fail", ""))
         if match:
             found.append({"n": int(step["n"]), "start": int(match.group(1)) * 60 + int(match.group(2))})
-    return {"available": (pres / "demo-fallback.mp4").is_file(), "steps": found}
+    notes_path = pres / "demo-annotations.json"
+    annotations = json.loads(notes_path.read_text(encoding="utf-8")) if notes_path.is_file() else []
+    return {"available": (pres / "demo-fallback.mp4").is_file(), "steps": found, "annotations": annotations}
 
 
 def srt_to_vtt(text):

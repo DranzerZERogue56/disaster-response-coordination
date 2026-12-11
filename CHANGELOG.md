@@ -84,6 +84,11 @@ Everything after `0.9.0-rc.2` is in this release; the same changes, in more deta
 - The database is still SQLite. The MongoDB move is decided but not built (ADR 0010, backlog B-17), so the app is single-machine.
 - Decisions CR-011, CR-012, CR-013 and CR-014 are drafts that Ben has not rewritten and confirmed.
 
+## [Unreleased]
+
+### Added
+- The presenter dashboard's demo player now explains itself: a yellow highlight box and an arrow point at what each of the six steps proves, with a side panel naming the requirement (`docs/presentation/demo-annotations.json`; keys A, M, 1 to 6). The player starts muted, and while a pass is recording the jump bar and video controls are hidden, so the stage-only recording shows just the picture. Tests: annotations cover all six steps, stay inside the frame and name real requirements, and the notes panel is never inside the recorded stage.
+
 ## [1.0.1] - 2026-12-10
 
 The final submission. No product change: `src/`, the migrations and the requirements files are identical to `v1.0.0`; this release is documentation, audit fixes, monitoring and tests on top of it.

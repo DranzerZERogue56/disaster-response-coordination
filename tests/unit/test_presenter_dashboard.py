@@ -142,3 +142,47 @@ def test_the_page_has_a_play_demo_button_that_plays_inside_the_stage():
     assert 'id="demoBtn"' in page and 'id="demoLayer"' in page and "/demo/demo-fallback.vtt" in page
     stage = page[page.index('<div id="stage">'):page.index('<div id="strip">')]
     assert 'id="demoLayer"' in stage, "the player must be inside the stage, or a stage-only recording would not show it"
+
+
+def annotations():
+    return json.loads((dash.PRES / "demo-annotations.json").read_text(encoding="utf-8"))
+
+
+def test_the_demo_annotations_are_in_the_plan_and_cover_all_six_steps_in_order():
+    plan_notes = dash.build_plan()["demo"]["annotations"]
+    assert plan_notes == annotations() and len(plan_notes) >= 6
+    assert sorted({a["step"] for a in plan_notes}) == [1, 2, 3, 4, 5, 6]
+    starts = [a["t0"] for a in plan_notes]
+    assert starts == sorted(starts)
+    for before, after in zip(plan_notes, plan_notes[1:], strict=False):
+        assert before["t1"] <= after["t0"], "two annotations must not be on screen at once"
+
+
+def test_every_annotation_points_at_a_place_inside_the_picture_and_names_real_requirements():
+    requirements = (dash.ROOT / "docs" / "requirements.md").read_text(encoding="utf-8")
+    for a in annotations():
+        assert 0 <= a["t0"] < a["t1"] <= 351, a  # the recording is 350.5 seconds long
+        box = a["box"]
+        assert 0 <= box["x"] and 0 <= box["y"] and box["w"] > 0 and box["h"] > 0
+        assert box["x"] + box["w"] <= 100 and box["y"] + box["h"] <= 100, a
+        assert a["title"].strip() and a["text"].strip()
+        for requirement in [r.strip() for r in a["req"].split(",")]:
+            assert f"{requirement}" in requirements, (a["step"], requirement)
+
+
+def test_the_annotations_follow_the_step_times_written_in_the_demo_script():
+    steps = {s["n"]: s["start"] for s in dash.build_plan()["demo"]["steps"]}
+    for a in annotations():
+        assert a["t0"] >= steps[a["step"]] - 1, a  # an annotation never appears before its own step starts
+        later = [start for n, start in steps.items() if n > a["step"]]
+        assert not later or a["t1"] <= min(later), a  # and never runs into the next step
+
+
+def test_the_notes_panel_stays_out_of_the_stage_and_the_recording_shows_no_helper_controls():
+    page = dash.PAGE_FILE.read_text(encoding="utf-8")
+    stage = page[page.index('<div id="stage">'):page.index('<div id="strip">')]
+    for needed in ('id="demoNotes"', 'id="demoSide"', 'id="demoVideoWrap"'):
+        assert needed in stage, needed + " must be inside the stage, which is the only thing the recording captures"
+    assert 'id="notes"' not in stage, "the presenter's own notes must never be inside the recorded stage"
+    assert "body.recording #demoSteps" in page and "-webkit-media-controls" in page
+    assert "CropTarget.fromElement($('stage'))" in page, "the recording is cropped to the stage element"

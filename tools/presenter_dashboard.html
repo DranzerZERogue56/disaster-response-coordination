@@ -33,6 +33,21 @@
  input[type=text] { width:100%; background:#0f1a2e; color:#e8eef7; border:1px solid #263349; border-radius:6px; padding:5px; font:inherit; }
  .rec { color:#f87171; font-weight:600; }
  #demoLayer { position:absolute; inset:0; background:#000; display:flex; flex-direction:column; z-index:5; }
+ #demoMain { position:relative; flex:1 1 auto; min-height:0; display:flex; }
+ #demoVideoWrap { position:relative; flex:0 0 70%; min-width:0; background:#000; }
+ #demoSide { flex:1 1 auto; min-width:0; padding:3% 3%; background:#0b1220; color:#e8eef7; display:flex; flex-direction:column; justify-content:center; gap:10px; border-left:2px solid #263349; }
+ #demoSide .step { display:inline-block; align-self:flex-start; background:#facc15; color:#111; font-weight:700; padding:2px 12px; border-radius:14px; font-size:15px; }
+ #demoSide .ttl { font-size:21px; line-height:1.2; font-weight:700; color:#fff; }
+ #demoSide .txt { font-size:16px; line-height:1.35; color:#cfe0f5; }
+ #demoSide .req { font-size:14px; color:#7dd3fc; }
+ #demoNotes { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+ #demoNotes .hl { fill:rgba(250,204,21,.10); stroke:#facc15; stroke-width:4; animation:hlpulse 1.2s ease-in-out infinite; }
+ #demoNotes .arrow { fill:none; stroke:#facc15; stroke-width:4; stroke-linecap:round; }
+ @keyframes hlpulse { 0%,100% { stroke-opacity:1; } 50% { stroke-opacity:.45; } }
+ #demoNotes[hidden] { display:none; }
+ /* while a pass is recording, the recording shows only the picture: no jump bar, no video controls (the keys 1-6, Space, A, M, D still work) */
+ body.recording #demoSteps { visibility:hidden; }
+ body.recording #demoVideo::-webkit-media-controls { display:none !important; }
  #demoLayer[hidden] { display:none; }
  #demoVideo { flex:1 1 auto; min-height:0; width:100%; background:#000; }
  #demoSteps { flex:0 0 auto; display:flex; gap:6px; align-items:center; flex-wrap:wrap; padding:6px 10px; background:#101a2e; font-size:13px; }
@@ -55,7 +70,11 @@
   <div id="left">
     <div id="stage"><iframe id="frame" title="slide" src="about:blank"></iframe>
       <div id="demoLayer" hidden>
-        <video id="demoVideo" controls preload="metadata" src="/demo/demo-fallback.mp4"><track kind="captions" src="/demo/demo-fallback.vtt" srclang="en" label="Captions"></video>
+        <div id="demoMain">
+          <div id="demoVideoWrap"><video id="demoVideo" controls muted playsinline preload="metadata" src="/demo/demo-fallback.mp4" style="width:100%;height:100%"><track kind="captions" src="/demo/demo-fallback.vtt" srclang="en" label="Captions"></video></div>
+          <div id="demoSide"></div>
+          <svg id="demoNotes" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#facc15"/></marker></defs><g id="demoNotesG"></g></svg>
+        </div>
         <div id="demoSteps"></div>
       </div></div>
     <div id="strip"></div>
@@ -150,6 +169,7 @@ async function start() {
     try { rec = await startRecording(); $('status').innerHTML = `<span class="rec">&#9679; recording ${rec.cropped ? 'the stage only' : 'the whole tab'} and your voice</span>`; }
     catch (e) { $('status').textContent = 'Not recording (' + (e.message || e.name) + '). The pass will time you only.'; }
   }
+  document.body.classList.toggle('recording', !!rec);
   const now = performance.now()/1000;
   run = { pass: plan.nextPass, t0: now, secEnter: {}, curSection: 1, slideEnter: now, finished: false };
   $('finish').disabled = false; $('discard').disabled = false;
@@ -170,6 +190,7 @@ async function finish() {
   run.seconds = end - run.t0; run.finished = true;
   $('finish').disabled = true;
   if (rec) { $('status').textContent = 'Finishing the recording...'; await stopRecording(rec); $('status').textContent = ''; }
+  document.body.classList.remove('recording');
   renderFinish();
 }
 function renderFinish() {
@@ -191,7 +212,7 @@ async function save() {
 async function refreshPass() { const p = await (await fetch('/api/plan')).json(); plan.nextPass = p.nextPass; $('passNo').textContent = p.nextPass; }
 function discard() {
   if (rec && !rec.blob) { try { rec.mr.stop(); rec.tracks.forEach(t => t.stop()); } catch (e) {} }
-  clearInterval(timer); run = null; rec = null;
+  clearInterval(timer); run = null; rec = null; document.body.classList.remove('recording');
   $('start').disabled = false; $('finish').disabled = true; $('discard').disabled = true; $('status').textContent = 'Pass discarded. Nothing was saved.';
   ['total','secClock','slClock'].forEach(i => { $(i).textContent = '0:00'; $(i).className = 'clock'; });
   show(0);
@@ -204,12 +225,31 @@ const demoOpen = () => !$('demoLayer').hidden;
 function openDemo() {
   if (!plan.demo || !plan.demo.available) { $('status').textContent = 'The demo recording (docs/presentation/demo-fallback.mp4) is missing.'; return; }
   $('demoSteps').innerHTML = '<span class="muted">Jump to step:</span>' + plan.demo.steps.map(t => `<button data-t="${t.start}">${t.n} (${fmt(t.start)})</button>`).join('') +
-    '<span class="muted">Space play/pause &middot; 1-6 steps &middot; D or Esc closes</span>';
+    '<span class="muted">Space play/pause &middot; 1-6 steps &middot; A arrows on/off &middot; M sound &middot; D or Esc closes</span>';
   document.querySelectorAll('#demoSteps button').forEach(b => b.onclick = () => seekDemo(+b.dataset.t));
   $('demoLayer').hidden = false; $('demoBtn').textContent = 'Close demo (D)';
-  $('demoVideo').currentTime = 0; $('demoVideo').play().catch(() => {});
+  $('demoVideo').currentTime = 0; $('demoVideo').play().catch(() => {}); startNotes();
 }
-function closeDemo() { $('demoVideo').pause(); $('demoLayer').hidden = true; $('demoBtn').textContent = 'Play demo (D)'; }
+function closeDemo() { stopNotes(); $('demoVideo').pause(); $('demoLayer').hidden = true; $('demoBtn').textContent = 'Play demo (D)'; }
+let notesOn = true, noteTimer = null;
+function activeNote(t) { return ((plan.demo && plan.demo.annotations) || []).find(a => t >= a.t0 && t < a.t1); }
+function drawNote() {
+  const v = $('demoVideo'), main = $('demoMain'), wrap = $('demoVideoWrap'), g = $('demoNotesG'), side = $('demoSide');
+  const a = notesOn ? activeNote(v.currentTime) : null;
+  if (!a) { side.innerHTML = '<span class="step">Recorded demo</span><div class="ttl">Six steps, seeded data</div><div class="txt">Press a step number to jump to it. Arrows (A) can be turned off.</div>'; g.innerHTML = ''; return; }
+  const key = a.step + ':' + a.t0;
+  if (side.dataset.key !== key) { side.dataset.key = key; side.innerHTML = `<span class="step">Step ${a.step}</span><div class="ttl">${esc(a.title)}</div><div class="txt">${esc(a.text)}</div><div class="req">${esc(a.req)}</div>`; }
+  const mr = main.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), sr = side.getBoundingClientRect();
+  const vw = v.videoWidth || 1280, vh = v.videoHeight || 720, sc = Math.min(wr.width / vw, wr.height / vh), cw = vw * sc, ch = vh * sc;
+  const ox = wr.left - mr.left + (wr.width - cw) / 2, oy = wr.top - mr.top + (wr.height - ch) / 2;
+  const bx = ox + a.box.x / 100 * cw, by = oy + a.box.y / 100 * ch, bw = a.box.w / 100 * cw, bh = a.box.h / 100 * ch;
+  const ex = Math.min(bx + bw, wr.width + (wr.left - mr.left)) - 2, ey = by + bh / 2;           // arrow ends on the box's right edge
+  const sx = sr.left - mr.left + 6, sy = sr.top - mr.top + sr.height * 0.28;                    // and starts at the panel
+  const mx = (sx + ex) / 2, my = Math.min(sy, ey) - 24;
+  g.innerHTML = `<rect class="hl" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6"/><path class="arrow" d="M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}" marker-end="url(#ah)"/>`;
+}
+function startNotes() { stopNotes(); noteTimer = setInterval(drawNote, 120); drawNote(); }
+function stopNotes() { clearInterval(noteTimer); noteTimer = null; }
 function seekDemo(t) { $('demoVideo').currentTime = t; $('demoVideo').play().catch(() => {}); }
 function toggleDemo() { demoOpen() ? closeDemo() : openDemo(); }
 $('demoBtn').onclick = toggleDemo;
@@ -219,6 +259,8 @@ document.addEventListener('keydown', (e) => {
   if (demoOpen()) {
     const v = $('demoVideo');
     if (e.code === 'Space') { e.preventDefault(); v.paused ? v.play() : v.pause(); }
+    else if (e.key === 'a' || e.key === 'A') { notesOn = !notesOn; drawNote(); }
+    else if (e.key === 'm' || e.key === 'M') { v.muted = !v.muted; }
     else if (e.key === 'Escape') closeDemo();
     else if (/^[1-9]$/.test(e.key) && plan.demo.steps[+e.key - 1]) seekDemo(plan.demo.steps[+e.key - 1].start);
     return;
