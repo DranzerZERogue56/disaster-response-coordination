@@ -36,7 +36,7 @@ Database rules (triggers, constraints) live in `migrations/*.sql`, not only in P
 ## 4. How work moves
 
 - Work happens on a branch, never straight on `main`. Current branches: `HW-submissions` (course work), plus `tester`, `functions`, `features`, `error-testing`. Merge to `main` only after the change has been tested live and the owner agrees.
-- Every push and pull request runs CI (`docs/ci-pipeline.md`): secrets scan, Ruff with its security rules, the full test suite (976 tests at the time of writing, `docs/test-results.md`) with a 90% coverage gate, build, smoke, and a dependency audit.
+- Every push and pull request runs CI (`docs/ci-pipeline.md`): secrets scan, Ruff with its security rules, the full test suite (980 tests at the time of writing, `docs/test-results.md`) with a 90% coverage gate, build, smoke, and a dependency audit.
 - A bug gets a row in `docs/defect-log.md` with a failing test **before** the fix; `tools/verify_regression.py` proves each fixed defect's test fails on the code before the fix.
 - A change to a requirement goes through a change request. The requirement text is the owner's to write, not an assistant's.
 

@@ -6,7 +6,7 @@ The three evidence slides (9, 10, 11) use only the figures below. Each was produ
 
 | Figure | Value | Where it came from |
 |---|---|---|
-| Tests passing | 976 | `python tools/write_test_results.py`, which runs `./script/test` and writes `docs/test-results.md` (2026-12-07, commit `f4c36f0`, 482 s) |
+| Tests passing | 980 | `python tools/write_test_results.py`, which runs `./script/test` and writes `docs/test-results.md` (2026-12-10, commit `2fe2f7f`, 965 s) |
 | Line coverage of `src/` | 96.26% | the same run (the gate is 90%) |
 | Must requirements verified | 29 of 31 (94%) | `python tools/build_traceability.py`, written into `docs/test-results.md`; a requirement counts only if every acceptance criterion has a passing test |
 | Regression proof | 44 of 44 fixed defects proven automatically; DEF-045 proven by hand on a clean VM | `python tools/verify_regression.py` (run 2026-11-29; `docs/regression-proof.md`): each fixed defect's test fails on the commit before the fix |
