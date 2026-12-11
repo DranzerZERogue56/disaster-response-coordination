@@ -1,6 +1,6 @@
 # Deployment: Disaster Response Coordination
 
-How to run a tagged release of this system on a machine, how to check it is healthy, and what is true about hosting. **Status, stated up front (2026-12-07):** a free demo is hosted at `https://drazer886.pythonanywhere.com` (section 5). It was first deployed from the branch `HW-submissions`, not from the tag, and has not yet been redeployed from `v1.0.0`: [TAG REDEPLOY: the date, the time it took and the smoke-test output are to be recorded here after the author runs it]. The steps in section 2 run the release on one machine over plain HTTP. Proof that the setup works on a clean environment is in section 7.
+How to run a tagged release of this system on a machine, how to check it is healthy, and what is true about hosting. **Status, stated up front (2026-12-07):** a free demo is hosted at `https://drazer886.pythonanywhere.com` (section 5). It was first deployed from the branch `HW-submissions`, not from the tag, and has not yet been redeployed from `v1.0.0`: a redeploy from the tag was not recorded (no date, time or smoke-test output exist for it); the tag itself was cloned and run on a clean Ubuntu virtual machine (section 7). The steps in section 2 run the release on one machine over plain HTTP. Proof that the setup works on a clean environment is in section 7.
 
 The annotated tag `v1.0.0` exists on the remote (commit `f680a14`; the GitHub release was published on 2026-11-30). The steps below were run from that tag on a clean Ubuntu virtual machine on 2026-12-07 (section 7, third environment) and the build's own CI job runs the same path.
 
@@ -44,7 +44,7 @@ To move to a different tag later, stop the app and see `docs/runbook.md` section
 
 1. Liveness: in a second window, `curl http://127.0.0.1:8080/healthz` must print `{"status":"ok"}` (recorded, HTTP 200). HTTP 500 means the database cannot be opened: `docs/runbook.md` section 6, F-08.
 2. A signed-out page must be refused: `GET /dispatcher` answers HTTP 401 (recorded). That is correct, not a fault.
-3. Post-deploy smoke test against a running URL: `python tools/smoke_remote.py BASE_URL` (add `--check-host` for a local URL). It exits 1 with one `FAIL` line per problem. Recorded output against a local deployment in a bare container and in CI: `PASS all smoke checks against http://127.0.0.1:8080`. Against the hosted URL it printed `PASS all smoke checks against https://drazer886.pythonanywhere.com` on 2026-11-29 (section 5, from the branch commit); [TAG REDEPLOY: the same check from the tag]. The repository's own `./script/smoke` is a different, local check and ends with `smoke: all checks passed` (recorded).
+3. Post-deploy smoke test against a running URL: `python tools/smoke_remote.py BASE_URL` (add `--check-host` for a local URL). It exits 1 with one `FAIL` line per problem. Recorded output against a local deployment in a bare container and in CI: `PASS all smoke checks against http://127.0.0.1:8080`. Against the hosted URL it printed `PASS all smoke checks against https://drazer886.pythonanywhere.com` on 2026-11-29 (section 5, from the branch commit); the same check from a redeploy of the tag was not recorded; the deployed-system smoke test now runs against the site every six hours (section 4). The repository's own `./script/smoke` is a different, local check and ends with `smoke: all checks passed` (recorded).
 4. End to end: `./script/demo-proposal`, sign in at `http://127.0.0.1:8080/login`, and approve the proposal on `/dispatcher` within 4 minutes.
 
 ## 4. Where logs live
@@ -61,7 +61,7 @@ To move to a different tag later, stop the app and see `docs/runbook.md` section
 - **Alert:** a failed run turns red, and GitHub emails the person who last edited the schedule line in `monitor.yml` (and anyone watching the repository's Actions). It has not yet been proven by a real failure: until one happens, this is how GitHub documents it, not something observed here.
 - **Limits:** GitHub switches scheduled workflows off after 60 days without repository activity; and the free PythonAnywhere demo expires after a month unless Extend is pressed, which turns the check red on purpose.
 
-There is no log shipping, rotation or retention. On the hosted demo the host's own pages hold the logs: [TAG REDEPLOY: the names of the Web-tab log links, as the author sees them, are to be written here]. No log destination other than the author's account exists.
+There is no log shipping, rotation or retention. On the hosted demo the host's own pages hold the logs: the host's own log pages are on its Web tab (their names were not recorded here), and the readable log destination is the monitor's run log in the repository's Actions tab. No log destination other than the author's account exists.
 
 ## 5. Hosting options
 
@@ -69,7 +69,7 @@ The host is a PythonAnywhere free (Beginner) account. This section records what 
 
 ### Attempt 1: trial deployment from the branch (2026-11-29, evening Central) — what actually happened
 
-Deployed by the author on a PythonAnywhere free (Beginner) account, from branch `HW-submissions` at commit `0332190` (the tag `v1.0.0` did not exist yet; it was created the next day, and the deployment has not yet been redone from it: [TAG REDEPLOY]). URL: `https://drazer886.pythonanywhere.com`. The author typed the console and Web-tab steps; the assistant checked the public site from outside.
+Deployed by the author on a PythonAnywhere free (Beginner) account, from branch `HW-submissions` at commit `0332190` (the tag `v1.0.0` did not exist yet; it was created the next day, and the deployment was not redone from it on the host: a redeploy from the tag was not recorded). URL: `https://drazer886.pythonanywhere.com`. The author typed the console and Web-tab steps; the assistant checked the public site from outside.
 
 | Step | Result (real, in order) |
 |---|---|
@@ -85,14 +85,14 @@ Deployed by the author on a PythonAnywhere free (Beginner) account, from branch 
 | Smoke test after the mitigation | `PASS all smoke checks against https://drazer886.pythonanywhere.com`; signed-out `/dispatcher` answered HTTP 401; `/login` HTTP 200; `/healthz` `{"status":"ok"}` |
 | Code fix | production mode now always enforces the sign-in (DEF-044, commit `1df9e2a`, regression test `tests/integration/test_production_gate.py`) |
 
-Confirmed by the author on 2026-11-29: the PythonAnywhere signup was free and asked for **no payment card**. The elapsed time of the first deployment was not recorded. [TAG REDEPLOY: elapsed time of the redeploy from the tag, and the author's signed-in check of the console over HTTPS on the live site, are to be recorded here.]
+Confirmed by the author on 2026-11-29: the PythonAnywhere signup was free and asked for **no payment card**. The elapsed time of the first deployment was not recorded. The elapsed time of a redeploy from the tag, and the author's signed-in check of the console over HTTPS on the live site, were not recorded.
 
 ### The steps (prepared from the vendor pages, then used in Attempt 1; mistakes and fixes are in the table above)
 
 Source: vendor pages read on 2026-11-29 (`help.pythonanywhere.com/pages/FreeAccountsFeatures/`, `pythonanywhere.com/pricing/`, `blog.pythonanywhere.com/221/`), all undated pages. Facts the research could not confirm at the time, and what the attempt then showed: signup needed no card (author, 2026-11-29); Python 3.11 was offered (Attempt 1 table); the host passed the `Host` name unchanged (the smoke test passed with `ALLOWED_HOSTS` set); whether it forwards `X-Forwarded-Proto` was not checked. Facts it did find: a 512 MiB private home directory (so the SQLite file survives restarts), free HTTPS, one web app at `<username>.pythonanywhere.com`, and that a free app expires after 1 month unless you click Extend. Render (no persistent disk), Fly.io (card on file) and Hugging Face Docker Spaces (paid plan) were ruled out from their own pages.
 
 1. Sign up for a Beginner account (it asked for no card).
-2. In a Bash console: `git clone https://github.com/DranzerZERogue56/disaster-response-coordination.git app`, `cd app`, `git checkout v1.0.0` (Attempt 1 used the branch; [TAG REDEPLOY] uses the tag).
+2. In a Bash console: `git clone https://github.com/DranzerZERogue56/disaster-response-coordination.git app`, `cd app`, `git checkout v1.0.0` (Attempt 1 used the branch; a redeploy from the tag was not recorded).
 3. Create a virtual environment with Python 3.11 (3.12 if 3.11 is not offered: say so in the transcript) and run `pip install --require-hashes -r requirements.txt` inside it.
 4. Web tab: Add a new web app, Manual configuration, the same Python version, the virtual environment, source directory `/home/<user>/app`.
 5. In the WSGI file the Web tab links to, set the production settings **before** the app is created, then expose it:
@@ -119,7 +119,7 @@ The four questions the assignment asks, answered:
 
 | Question | Answer |
 |---|---|
-| Which host, and what was deployed? | PythonAnywhere free (Beginner) account, user `drazer886`. First deployed from branch `HW-submissions` at `0332190` on 2026-11-29; [TAG REDEPLOY: redeployed from `v1.0.0` on the date to be recorded] |
+| Which host, and what was deployed? | PythonAnywhere free (Beginner) account, user `drazer886`. First deployed from branch `HW-submissions` at `0332190` on 2026-11-29; a redeploy from `v1.0.0` was not recorded |
 | Which constraints in section 1 did the host change? | HTTPS: the host ends it (free HTTPS), and production mode makes the session cookie Secure-only (DEF-042). Host names: `ALLOWED_HOSTS` set to the site name; the host passes `Host` unchanged. Persistent disk: a 512 MiB private home folder holds the SQLite file. No other change |
 | What did it cost and who pays? | $0. No card was asked for (author, 2026-11-29). Vendor pages read 2026-11-29. No paid plan was researched. The free app expires after one month unless Extend is pressed (vendor blog, read 2026-11-29). The author owns the account |
 | URL and health check | `https://drazer886.pythonanywhere.com`; `/healthz` answered HTTP 200 `{"status":"ok"}` (Attempt 1 table) |

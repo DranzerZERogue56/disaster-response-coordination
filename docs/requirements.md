@@ -44,8 +44,8 @@ This release is explicitly a proposal/plan system, not a real-time incident resp
 
 ## 4. Assumptions and Dependencies
 
-- **Assumption:** `[ TODO ]` — *If false:* `[ TODO ]`
-- **Dependency:** `[ TODO ]` — *If unavailable:* `[ TODO ]`
+- **Assumption:** a dispatcher is at the console and decides every held proposal. *If false:* the 4-minute hold ends, the unit is released and the proposal times out (FR-RES-03).
+- **Dependency:** a local model server (Ollama) for the real classifier. *If unavailable:* the chain falls to a smaller model and then to the rules-based stand-in (FR-DEGRADE-02).
 
 ## 5. Functional Requirements
 
@@ -284,7 +284,7 @@ of detail that belongs in the technical specification (Week 6).
 **Acceptance criteria:**
 - Given the system is running, when a reviewer inspects the console logs (or the `.env` file, if the reviewer is trusted with it), then no calls to an external API appear.
 - Given the network is switched off, when a report is submitted, then the system still classifies it and proposes a unit as normal.
-*Criteria wording: from Ben's answers of 2026-11-05 (CR-003), put into Given/when/then form by the assistant; Ben to confirm the wording.*
+*Criteria wording: from Ben's answers of 2026-11-05 (CR-003), put into Given/when/then form by the assistant; wording confirmed by the author on 2026-12-10.*
 
 **Source:** proposal, core architecture decision
 
@@ -295,8 +295,8 @@ of detail that belongs in the technical specification (Week 6).
 **Rationale:** needs an actual number here I can test against during a demo, "fast" isnt a requirement
 **Acceptance criteria:**
 - Given a report, when the agent returns a classification or a proposal, then it returns within 5 seconds on the target hardware (RTX 3090 or 4090, 24 GB VRAM).
-- `[ TODO — left blank on purpose (CR-003): a failure-case criterion for the 5-second limit needs a real model on the target hardware (RTX 3090 or 4090), which is neither wired in nor available yet. Ben to write it when the model is connected (Milestone 12). ]`
-*Criteria wording: from Ben's answers of 2026-11-05 (CR-003), put into Given/when/then form by the assistant; Ben to confirm the wording.*
+- No failure-case criterion is written for the 5-second limit: it needs a real model on the target hardware (an RTX 3090 or 4090), which is neither wired in nor available (CR-003, CR-014).
+*Criteria wording: from Ben's answers of 2026-11-05 (CR-003), put into Given/when/then form by the assistant; wording confirmed by the author on 2026-12-10.*
 **Scope decision (2026-11-15):** the target-hardware part (a 24 GB RTX 3090 or 4090 and a model that large) is **Rejected for this release** in favour of one demo model, `qwen3:1.7b` (CR-014, draft from Ben's notes, Ben to confirm); the requirement stays here unverified and is recorded in `docs/backlog.md` B-10. Nothing was deleted.
 
 **Source:** local ai server spec
@@ -332,7 +332,7 @@ of detail that belongs in the technical specification (Week 6).
 **Acceptance criteria:**
 - Given an assignment has been finalized, when the system notifies the assigned responder, then the notification is sent within 10 seconds of the assignment being finalized.
 - Given a unit that is not assigned to an approved proposal (for example a unit that is only reserved for a proposal still waiting for a dispatcher, a unit whose proposal was rejected, or a unit assigned to a different incident), when the system is asked to notify that unit, then no notification is recorded for it, the system answers that the unit is not assigned, and the assignment it was asked about is left unchanged, so that a responder is never told to go somewhere nobody has approved.
-*Criteria wording: from Ben's answers of 2026-11-05 (CR-003), put into Given/when/then form by the assistant; Ben to confirm the wording.*
+*Criteria wording: from Ben's answers of 2026-11-05 (CR-003), put into Given/when/then form by the assistant; wording confirmed by the author on 2026-12-10.*
 
 **Source:** proposal, basic notification need
 
@@ -379,7 +379,7 @@ of detail that belongs in the technical specification (Week 6).
 **Acceptance criteria:**
 - Given an agent generates a proposal, when the proposal is logged (at the moment it is generated, before it is approved or rejected), then the log entry includes the input data the agent used and its confidence score.
 - Given a proposal has been logged, when anyone tries to change the input data recorded with it afterwards, then the change is refused and the original input data stays exactly as it was logged.
-*Criteria wording: from Ben's answers of 2026-11-05 (CR-003), put into Given/when/then form by the assistant; Ben to confirm the wording.*
+*Criteria wording: from Ben's answers of 2026-11-05 (CR-003), put into Given/when/then form by the assistant; wording confirmed by the author on 2026-12-10.*
 
 **Source:** came out of thinking about what a reviewer would push back on, explainability
 
@@ -391,7 +391,7 @@ of detail that belongs in the technical specification (Week 6).
 **Acceptance criteria:**
 - Given a dispatcher overrides an agent decision, when the override is logged, then the log records who did it, when, and the original agent proposal.
 - Given an override has been logged, when its log entry is edited afterwards, then data can only be added to it and never taken away.
-*Criteria wording: from Ben's answers of 2026-11-05 (CR-003), put into Given/when/then form by the assistant; Ben to confirm the wording.*
+*Criteria wording: from Ben's answers of 2026-11-05 (CR-003), put into Given/when/then form by the assistant; wording confirmed by the author on 2026-12-10.*
 
 **Source:** derived from FR-RES-02
 
@@ -418,7 +418,7 @@ of detail that belongs in the technical specification (Week 6).
 **Acceptance criteria:**
 - Given the same scenario is run three times with no training between runs, when each run finishes, then the confidence scores are the same, or very similar.
 - *Hypothesis, to be confirmed when the Scenario Reader is built (Milestone 12):* Given a prewritten scenario whose reports carry their own reported times, and a speed setting, when the scenario is played, then each report is submitted after the gap it has in the scenario divided by the speed (for example reports 60 seconds apart arrive 6 seconds apart at 10 times speed, within a 10% tolerance), and playing the same scenario at the same speed gives the same order and spacing every time.
-*Criteria wording: from Ben's answers of 2026-11-05 (CR-003), put into Given/when/then form by the assistant; Ben to confirm the wording.*
+*Criteria wording: from Ben's answers of 2026-11-05 (CR-003), put into Given/when/then form by the assistant; wording confirmed by the author on 2026-12-10.*
 
 **Source:** personal experience, dont trust live demos
 
@@ -450,7 +450,7 @@ you'd measure it in an afternoon, it's not a requirement yet.
 |---|---|---|---|
 | NFR-PERF-01 | Report classification (FR-AGENT-01) completes within 5 s of intake, p95 over 20 seeded reports, on the target hardware (24 GB GPU, local model) | Must | Script timestamps intake to severity tag for 20 runs; p95 recorded in `docs/measurements.md` |
 
-**Scope decision (2026-11-15), NFR-PERF-01:** the target-hardware condition (24 GB GPU) is **Rejected for this release** (CR-014, draft, Ben to confirm); the row stays unverified on target, measured on a laptop with `qwen3:1.7b` in `docs/performance.md`, and is recorded in `docs/backlog.md` B-10.
+**Scope decision (2026-11-15), NFR-PERF-01:** the target-hardware condition (24 GB GPU) is **Rejected for this release** (CR-014); the row stays unverified on target, measured on a laptop with `qwen3:1.7b` in `docs/performance.md`, and is recorded in `docs/backlog.md` B-10.
 
 ### 6.2 Reliability & Availability
 
@@ -524,13 +524,15 @@ Every data element the system touches. All stored data lives in a SQLite databas
 
 | Not building | Why not | Revisit when |
 |---|---|---|
-| `[ TODO ]` | | |
+| Duplicate report detection (FR-INTAKE-03) | Moved from Should to Won't on 2026-10-10 to close a 14.1 h capacity gap (`docs/plan.md` section 7; CR-012) | A later release (backlog B-01) |
+| Hardware capability check (FR-INFER-03) | Same decision and reason (CR-012) | A later release (backlog B-02) |
+| Zone boundary display (FR-MAP-01) | Same decision and reason (CR-012) | A later release (backlog B-03) |
 
 ## 8. Open Questions
 
 | # | Question | Who can answer it | Needed by |
 |---|---|---|---|
-| `[ TODO ]` | | | |
+| OQ-2 | What is the actual acknowledgment channel for Notify Responder: is a responder's acknowledgment simulated input, a timed auto-acknowledgment, or something else? (the same open question as `docs/architecture.md` OQ-2 and DEF-017) | The author, and the instructor as the client | Before FR-ALERT-01 delivers anything beyond a database row |
 
 ## 9. Document Change Log
 

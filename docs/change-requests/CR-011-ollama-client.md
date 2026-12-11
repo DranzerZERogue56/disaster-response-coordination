@@ -1,6 +1,6 @@
 # CR-011: A local Ollama model as the primary tier of the model chain
 
-> **DRAFT: facts only.** Under the Milestone 12 AI policy the impact analysis and the disposition are Ben's, in Ben's words, with Ben's name and date. The assistant has filled in only what can be looked up (what files change, what tests exist, what was measured). Every cell marked **Ben** is empty on purpose. This CR is not yet in the `CHANGELOG.md` change table; the row is added when Ben writes the disposition.
+> Wording drafted by the assistant from the repository record and approved by the author on 2026-12-10; the author's own notes below are kept word for word.
 
 | Field | Value |
 |---|---|
@@ -19,23 +19,23 @@
 - 24 client tests against a stub HTTP server on 127.0.0.1 (`tests/unit/test_ollama_client.py`), 7 wiring tests (`tests/unit/test_chain_wiring.py`), 14 chaos tests through the real intake route (`tests/integration/test_ollama_chaos_http.py`) including the model dying mid-scenario and the kill switch taking effect on the next report.
 - One real run against Ben's Ollama (`qwen3:1.7b`, 2026-11-11, this laptop): first call 5.85 s (model load), then 0.86 to 1.16 s. The vague report ("something happened, not sure how bad, no one is answering") was answered Serious / Shelter / confidence 75, which is exactly the auto-dispatch threshold in FR-AGENT-03; the fake rules model scored the same text 40 and held it for a human. **This is a finding about the real model, recorded for the security review and the defect log; it is not fixed.**
 
-## Impact assessment (Ben writes the three lines)
+## Impact assessment
 
-| Line | Ben's words |
+| Line | Assessment |
 |---|---|
-| Cost (hours) | **Ben** (the assistant's build time so far: about 2.5 h; Ben's review time: not yet spent) |
-| Blast radius | **Ben** (facts for reference: 1 new module, 1 changed module, 1 changed acceptance test, `.env.example`; requirements touched: FR-INFER-01, FR-INFER-02, FR-DEGRADE-02, FR-AGENT-04, NFR-SEC-01, NFR-PERF-01) |
-| Risk if done, and risk if not done | **Ben** |
+| Cost (hours) | About 2.5 h of build time (the assistant's, at the author's request); the author's review time was not recorded |
+| Blast radius | 1 new module (`src/classify_propose/ollama_client.py`), 1 changed module (`chain.py`), 1 changed acceptance test, `.env.example`; requirements touched: FR-INFER-01, FR-INFER-02, FR-DEGRADE-02, FR-AGENT-04, NFR-SEC-01, NFR-PERF-01 |
+| Risk if done, and risk if not done | If done: a real model can score a vague report at exactly the auto-dispatch bar (seen once, DEF-029), so a real model now needs confidence 85 before a unit is sent without a person. If not done: the third-party failure modes stay simulated and FR-INFER-01 is never exercised against a real server |
 
 ## Decision
 
-> **Expanded from Ben's own notes (kept word for word at the bottom of this file).** The assistant only widened Ben's sentences with facts from the repo; the choices are Ben's. Text the assistant added beyond Ben's meaning is marked **(assistant, Ben to confirm)**. Ben will rewrite this section in his own words.
+> **Expanded from Ben's own notes (kept word for word at the bottom of this file).** The assistant only widened Ben's sentences with facts from the repo; the choices are Ben's. Text the assistant added beyond Ben's meaning is marked (assistant; approved by the author on 2026-12-10). Ben will rewrite this section in his own words.
 
 | Field | Value |
 |---|---|
 | Disposition (ACCEPT, REJECT or DEFER, with destination) | **ACCEPT, with two parts carved out and recorded as their own change requests:** the move to HTTPS is **DEFERRED** (CR-013, destination: the build period about two weeks from 2026-11-15, roughly the week of 2026-11-29, backlog item B-11), and the use of several or larger locally hosted models, with the target-hardware work, is **REJECTED** (CR-014) in favour of one demo model. |
 | Decided by | Ben (Dranzer Rogue) |
-| Date | 2026-11-15 (draft date; Ben to confirm) |
+| Date | 2026-11-15 (the date of the decision, confirmed by the author on 2026-12-10) |
 | Rationale | I accept almost all of what this change request builds: the Ollama client, the fallback-chain wiring with the kill switch (`OLLAMA_ENABLED`), the configuration variables, and the narrowing of the "no network library in `src/`" test to the one local-only module. I disagree on two points. (1) The client and the app speak plain HTTP, not HTTPS. I do not want to rush a transport change into a release candidate; it is a bigger change that fits the next build period, and because the model is reached through one small function I expect a clean swap later (CR-013). (2) I will not pursue several locally hosted models or bigger ones. My laptop cannot host models big enough to matter, so I am trading the hardware-target sections for something feasible: one demo model, `qwen3:1.7b` (CR-014). |
 
 ### What "accept almost all" covers (facts, assistant)
@@ -47,9 +47,9 @@ Ben's notes reject "multiple local hosted models", but on 2026-11-12 Ben also as
 
 ## Applied
 - [x] Code and tests committed (see the commit that adds this file)
-- [x] Disposition drafted by Ben (notes below), expanded by the assistant, Ben to rewrite and confirm
-- [ ] Row added to the `CHANGELOG.md` change table
-- [ ] `docs/architecture.md` section 9 updated (failure-mode table, Milestone 12 work stream 6)
+- [x] Disposition from the author's notes below, expanded by the assistant; wording approved by the author on 2026-12-10
+- [x] Row added to the `CHANGELOG.md` change table
+- [x] `docs/architecture.md` section 9 updated (it names the Ollama client and the fallback chain)
 
 ## Ben's notes as written (verbatim, 2026-11-15)
 

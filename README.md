@@ -91,7 +91,9 @@ Stop the app with Ctrl+C in the window where `./script/start` runs.
 ./script/test
 ```
 
-Expected on the latest recorded run (2026-12-07, commit `f4c36f0`, `docs/test-results.md`): `976 passed`, `Total coverage: 96.26%` and `Required test coverage of 90% reached`, in about 8 minutes (the count grows as tests are added). The command fails if line coverage of `src/` drops below 90%. Other checks CI runs: `./script/lint` prints `All checks passed!`, `./script/secrets-check` prints `secrets check: 0 matches across N tracked files`, `./script/build` prints `build ok`, `./script/smoke` ends with `smoke: all checks passed`. Known failing or skipped tests: none.
+**Stop the app first** (Ctrl+C in the window that runs `./script/start`): five tests start their own server on port 8080 and refuse to run while that port is busy, so with the app still running `./script/test` reports 5 failures.
+
+Expected on the latest recorded run (2026-12-10, `docs/test-results.md`): `980 passed`, `Total coverage: 96.26%` and `Required test coverage of 90% reached`, in about 7 to 8 minutes (the count grows as tests are added). The command fails if line coverage of `src/` drops below 90%. Other checks CI runs: `./script/lint` prints `All checks passed!`, `./script/secrets-check` prints `secrets check: 0 matches across N tracked files`, `./script/build` prints `build ok`, `./script/smoke` ends with `smoke: all checks passed`. Known failing or skipped tests: none.
 
 ## 8. Project layout
 

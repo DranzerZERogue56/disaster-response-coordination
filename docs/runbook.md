@@ -160,7 +160,7 @@ Sections 2 (start), 3 (healthy output), 4 (enrol, seed, add a proposal, setup) a
 
 ## 9. Rollback
 
-Use this when a newer tag misbehaves and you need to put an older tag back. This section was rehearsed once on 2026-11-29 in a bare container (see the rehearsal record at the end and `docs/evidence/m14-container-proof-and-rollback.md`); it has not yet been run by a second person, and [TAG REDEPLOY: the rehearsal against the hosted deployment is to be recorded in the table below].
+Use this when a newer tag misbehaves and you need to put an older tag back. This section was rehearsed once on 2026-11-29 in a bare container (see the rehearsal record at the end and `docs/evidence/m14-container-proof-and-rollback.md`); it has not yet been run by a second person, and a rehearsal against the hosted deployment was not recorded.
 
 **Before you start:** the example below moves from `v1.0.0` to `v0.9.0-rc.2`, the tag before it. `git tag` lists the others. Run everything from Git Bash in the repository folder.
 

@@ -41,7 +41,7 @@ History before this file's first release section: tag `milestone-3` (2026-09-13)
 
 ## [1.0.0] - 2026-11-29
 
-Everything after `0.9.0-rc.2` is in this release; the same changes, in more detail, are in the `[Unreleased]` section below, and rc.1 and rc.2 sections stay as they were. Numbers come from `docs/test-results.md` (last full run recorded there: commit `4eef905`, 936 passed, line coverage 96.26%, verified Must requirements 29 of 31, regression proof 44 of 44); the 1.0.0 run is to be recorded at release time.
+Everything after `0.9.0-rc.2` is in this release; the same changes, in more detail, are in the `[1.0.1]` section below (its older blocks), because that section also holds the detailed notes written before the tag, and rc.1 and rc.2 sections stay as they were. Numbers come from `docs/test-results.md` (last full run recorded there: commit `4eef905`, 936 passed, line coverage 96.26%, verified Must requirements 29 of 31, regression proof 44 of 44); the 1.0.0 run is to be recorded at release time.
 
 ### Added
 - Release workflow: pushing a tag that starts with `v` re-runs lint, tests and build, refuses a lightweight tag, refuses missing or draft release notes, and publishes a GitHub release with a source archive and its SHA-256 checksum (`.github/workflows/release.yml`, `docs/release-checklist.md`; hygiene tests guard that only the release job holds `contents: write`).
@@ -84,7 +84,27 @@ Everything after `0.9.0-rc.2` is in this release; the same changes, in more deta
 - The database is still SQLite. The MongoDB move is decided but not built (ADR 0010, backlog B-17), so the app is single-machine.
 - Decisions CR-011, CR-012, CR-013 and CR-014 are drafts that Ben has not rewritten and confirmed.
 
-## [Unreleased]
+## [1.0.1] - 2026-12-10
+
+The final submission. No product change: `src/`, the migrations and the requirements files are identical to `v1.0.0`; this release is documentation, audit fixes, monitoring and tests on top of it.
+
+### Added
+- The deployed-system smoke test after a release and on a schedule (`.github/workflows/monitor.yml`), the course's configuration check in `./script/lint`, an estimate-versus-actual analysis of the hours log (`tools/hours_report.py`, `docs/hours-analysis.md`), `docs/retrospective.md`, `docs/submission-checklist.md`, the clean-machine record in `docs/test-results.md`, the presenter dashboard and the offline Demo-Slides copy, and the Milestone 15 presentation package.
+- Hours for Weeks 8 and 13, added from the author's own report (`docs/hours-log.csv`).
+
+### Changed
+- The README states its known gaps first and carries a document index; the deployment, handoff, runbook, release-checklist and clean-machine documents record what was actually run; `docs/charter.md` is marked as a historical record; the deferred requirements and the empty sections of `docs/requirements.md` are settled; the open fields of CR-011 to CR-014 and the baseline-tag boxes of CR-005 to CR-010 are filled; the course-homework folder was removed from the repository.
+
+### Fixed
+- DEF-045: a unit test assumed `python` is on the PATH (it failed on stock Ubuntu).
+
+### Known issues in 1.0.1
+- FR-INFER-02 and NFR-PERF-01 (Musts) are not verified: they name a 24 GB GPU and a real model that were not available (CR-014).
+- DEF-017 (S3): nothing is sent to a responder; approving records a database row. DEF-032 (S3): with the sign-in on, field reports, the scenario tool and node heartbeats over HTTP are refused. DEF-020 (S4): a report dated in the year 2099 is accepted.
+- No HTTPS of its own (CR-013); one SQLite file on one machine.
+- No clean-machine test by a second person: the instructor approved a clean virtual machine in its place (`docs/test-results.md`).
+
+### Earlier notes kept in this section (written before the tag)
 
 ### Milestone 15 (presentation case; documentation and tooling, no product change)
 - `docs/presentation/`: run sheet (29:00, questions 3:00, demo 6:00, 18 slides), one-liner, not-done list, demo script with real expected results, Q&A prep, evidence sources, deck outline and `deck.pdf` built from `deck-src/` by `tools/build_deck.py`; rehearsal files are empty until the rehearsals happen.

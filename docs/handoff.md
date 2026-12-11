@@ -2,14 +2,14 @@
 
 This follows the course handoff template section by section. It is written for the engineer who inherits this project and cannot ask the author a question.
 
-**How to read the status marks.** Command outputs in section 1 are copied from `docs/evidence/m13-command-outputs.md`, a real recorded run in a fresh clone (2026-11-23, Windows, Python 3.11.8). Anything not recorded is marked **UNVERIFIED**. Anything still waiting for the author is marked in square brackets, for example `[TAG REDEPLOY]`. Where a decision was the author's, the sentence says he confirmed it and on what date. The licence defence in section 9 is the author's own wording.
+**How to read the status marks.** Command outputs in section 1 are copied from `docs/evidence/m13-command-outputs.md`, a real recorded run in a fresh clone (2026-11-23, Windows, Python 3.11.8). Anything not recorded is marked **UNVERIFIED**. Anything still waiting for the author is marked UNVERIFIED or says in words that it was not recorded. Where a decision was the author's, the sentence says he confirmed it and on what date. The licence defence in section 9 is the author's own wording.
 
 ## 0. Thirty-second orientation
 
 - **What it is:** a decision-support tool for an emergency dispatcher: field reports go in, the system proposes which responder unit to send and how sure it is, and a person approves, modifies or rejects the proposal.
 - **Who uses it:** a dispatcher (one person at one console), and a student or evaluator reading the design. There are no production users: the only deployment is a free demo on PythonAnywhere (section 3).
 - **Status as of 2026-11-29:** prototype, working on one machine over plain HTTP; release v1.0.0 was tagged and published on 2026-11-30 (see `CHANGELOG.md`). Open defects are in `docs/defect-log.md`; section 5 lists the ones that matter.
-- **Deployed at:** a free demo on PythonAnywhere, `https://drazer886.pythonanywhere.com` (first deployed from branch `HW-submissions` on 2026-11-29; [TAG REDEPLOY: redeployed from the `v1.0.0` tag on a date to be recorded]). It also runs locally; see `docs/deployment.md` for what happened and why.
+- **Deployed at:** a free demo on PythonAnywhere, `https://drazer886.pythonanywhere.com` (first deployed from branch `HW-submissions` on 2026-11-29; a redeploy from the `v1.0.0` tag was not recorded). It also runs locally; see `docs/deployment.md` for what happened and why.
 - **Start here:** `README.md` to run it, `docs/architecture.md` (section 0) to understand it, this file to take it over, `docs/onboarding.md` for the vocabulary.
 
 ## 1. Day one: get it running (target: under 30 minutes)
@@ -113,7 +113,7 @@ Eight items, each closed by a guard, a document or a landmine. "Closed" means th
 | Where decisions live: ADRs, change requests, the defect log, the backlog | someone reverses a decision (for example the stack choice) without knowing the reason | `docs/adr/README.md`, `docs/change-requests/`, `docs/defect-log.md`, `docs/backlog.md`, `docs/onboarding.md` section 5 (doc) |
 | Course rules on authorship: the author writes every requirement, acceptance criterion, change-request disposition and the quality memo; an assistant drafts structure and code but is not the source of a command, number or security claim | an assistant, or a new maintainer, quietly rewrites requirements or fills in unverified outputs | `docs/ai-usage.md` (policy at the top and the dated entries); `docs/onboarding.md` section 4 (doc) |
 | The safety rule is enforced in database triggers as well as in Python (11 triggers across the migrations) | a data-store move silently drops the rule that a unit cannot be assigned to an unapproved proposal | landmine 6 here; `docs/architecture.md` section 0; the test `tests/integration/test_database_rule.py` (guard: a failing test) |
-| Migrations are forward-only and password hashes upgrade on sign-in, so rollback is not a plain checkout | a rollback leaves the database ahead of the code and accounts locked out | landmine 11 here and `docs/runbook.md` section 9 (doc; the rollback was rehearsed once in a bare container on 2026-11-29, 6 seconds, and [TAG REDEPLOY: on the hosted site on a date to be recorded]) |
+| Migrations are forward-only and password hashes upgrade on sign-in, so rollback is not a plain checkout | a rollback leaves the database ahead of the code and accounts locked out | landmine 11 here and `docs/runbook.md` section 9 (doc; the rollback was rehearsed once in a bare container on 2026-11-29, 6 seconds, and a rehearsal on the hosted site was not recorded) |
 | Where the clean-machine test result lives and what it found | the 60-minute onboarding claim is trusted without evidence | `docs/clean-machine-test.md`, `docs/performance.md` row NFR-MNT-01 (doc) |
 
 ## 8. If nobody picks this up

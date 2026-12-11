@@ -180,6 +180,9 @@ def main():
         "- CI on the final pushed commit is checked after pushing: " + ci + ".",
         "",
     ]
+    record = ROOT / "docs" / "clean-machine-record.md"  # the clean-machine test of Milestone 16, kept in its own file so a rerun cannot erase it
+    if record.exists():
+        lines += ["## Clean-machine acceptance test", "", record.read_text(encoding="utf-8").strip(), ""]
     OUT.write_text("\n".join(lines), encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}: {counts}; verified-Must {vm_pct}%; line coverage {line_cov:.2f}%")
     return 0 if passed_all else 1

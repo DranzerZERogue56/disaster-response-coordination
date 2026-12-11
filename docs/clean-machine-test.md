@@ -71,7 +71,7 @@ This was run on a clean VM, using a different OS, and was needed to run differen
 | Time to acceptance action | clone 1 s, `./script/bootstrap` 23 s, healthy after 1 s (about 25 s in all) |
 | Remaining blockers | none found in the tag run; one test failed later on the same machine (DEF-045, fixed) |
 
-Record: `docs/evidence/m15-clean-vm-run.md` and `docs/deployment.md` section 7.
+Record: `docs/evidence/m15-clean-vm-run.md` and `docs/deployment.md` section 7. The final README-literal run on a clean Ubuntu VM, on 2026-12-10 (29 seconds to a first approved proposal; 980 tests passed; one README gap found and fixed), is recorded in `docs/clean-machine-record.md` and in `docs/test-results.md`.
 
 ## 7. Statement
 

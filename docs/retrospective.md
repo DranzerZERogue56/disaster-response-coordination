@@ -1,12 +1,12 @@
 # Capstone Retrospective: Disaster Response Coordination
 
-Built from the course template. **Facts** (the numbers, the tables, the open items) are copied from `docs/hours-log.csv` (analysis: `docs/hours-analysis.md`, written by `python tools/hours_report.py --write`), `docs/requirements.md`, `docs/test-results.md`, `docs/defect-log.md` and `docs/presentation/not-done.md`, and were assembled on 2026-12-08 by the assistant. Every sentence marked `[ TO BE WRITTEN BY ME ]` is the author's judgment and is written by the author alone; nothing in those places has been drafted for him.
+Built from the course template. **Facts** (the numbers, the tables, the open items) are copied from `docs/hours-log.csv` (analysis: `docs/hours-analysis.md`, written by `python tools/hours_report.py --write`), `docs/requirements.md`, `docs/test-results.md`, `docs/defect-log.md` and `docs/presentation/not-done.md`, and were assembled on 2026-12-08 by the assistant. Sections 1 and 3 to 8 are the author's: on 2026-12-10 he chose each one from wording drafted by the assistant out of the repository record (or replaced it with his own) and approved it as his; that is disclosed in `docs/ai-usage.md`.
 
 ---
 
 ## 1. What I set out to build
 
-`[ TO BE WRITTEN BY ME: one paragraph written from the Week 1 charter / the scoping decision (`docs/scoping-decision.md`, `PROJECT.md`) without editing it to look prescient. ]`
+I set out (scoping decision, 2026-09-06) to build a planning tool for an emergency-management planner: a scenario engine, resource agents negotiating allocations, incident-command reasoning with disruptions, a scenario reader, a team-size competition harness and a report generator, sized at 89 hours. I shipped the dispatcher decision-support core: reports in, proposals out, a person decides, units cannot be double-booked, with a scenario reader, negotiation and heartbeats; the team-size competition harness and the report generator were not built.
 
 What I actually shipped, in the same terms (facts, `docs/test-results.md`, 2026-12-07): a decision-support prototype for an emergency dispatcher, released as `v1.0.0` (the final submission is `v1.0.1`). A report goes in, the system proposes which unit to send and how sure it is, a person approves, modifies or rejects it, and a rule enforced in the database stops a unit being assigned twice. 29 of the 31 Must requirements are verified by their written acceptance criteria; 976 tests pass at 96.26% line coverage; it runs on one machine over plain HTTP with a free hosted demo.
 
@@ -14,7 +14,7 @@ What I actually shipped, in the same terms (facts, `docs/test-results.md`, 2026-
 
 | | Planned | Actual | Delta |
 |---|---:|---:|---:|
-| Total hours | 240 | 243.7 | +3.7 |
+| Total hours | 240 | 279.7 | +39.7 |
 | Hours in construction (Weeks 9 to 12) | 63 | 65 | +2 |
 | Requirements: Must / Should / Could | 31 / 11 / 2 | 29 of 31 Musts verified; 30 of 44 requirements verified | -2 Musts |
 | Musts shipped and passing | 31 | 29 | -2 |
@@ -23,8 +23,8 @@ What I actually shipped, in the same terms (facts, `docs/test-results.md`, 2026-
 
 Notes that keep these numbers honest:
 - "Planned 240" is the course's 240-hour budget. The "planned" figures for construction are the sums of the `estimate_hours` column for Weeks 9 to 12 (7, 17, 15 and 24 hours; actual 5, 16, 20 and 24).
-- **The hours log has no rows at all for Week 8 and Week 13** (`docs/hours-analysis.md`). The totals above are the totals of the rows that exist. `[ TO BE WRITTEN BY ME: the hours for Weeks 8 and 13 from my own record, entered in docs/hours-log.csv, or an honest sentence saying they were not recorded. ]`
-- From Week 12 on, the estimate in the log equals the actual (no estimate was recorded), so those weeks do not measure estimating. 26 of 51 rows are in that position. The accuracy figures in section 3 use only the 25 rows with a genuine estimate.
+- Weeks 8 and 13 had no rows until 2026-12-10, when the author added them from his own report: 3 hours a day, six days a week, no Sundays (18 hours each, not itemised, marked as logged late). The log now covers all sixteen weeks.
+- From Week 12 on, the estimate in the log equals the actual (no estimate was recorded), so those weeks do not measure estimating. 38 of 63 rows are in that position (including the 12 rows added for Weeks 8 and 13). The accuracy figures in section 3 use only the 25 rows with a genuine estimate.
 - The template's sample row is left out of the totals (it is still in the log).
 
 ## 3. Estimate versus actual
@@ -39,18 +39,17 @@ The three largest misses among genuine estimates (`docs/hours-analysis.md`):
 
 Across the 25 rows with a genuine estimate, planned 119.0 h against actual 127.7 h (a multiplier of 1.07 overall). By role the largest underestimates were architect work (planned 18, actual 28: 1.56) and project management (planned 7, actual 11: 1.57); planning work was overestimated (planned 20, actual 15: 0.75).
 
-`[ TO BE WRITTEN BY ME: the reason for each of the three misses, and the rule with a number in it: what kind of task I systematically underestimate, and by what multiplier. ]`
+**Rule:** architect and project-management tasks run about 1.5 times my estimate (architect work planned 18 h, actual 28 h, 1.56; project management planned 7 h, actual 11 h, 1.57), so I multiply any design or planning estimate by 1.5. The reasons for the three individual misses were not recorded in the log.
 
 ## 4. The decision I would make differently
 
-`[ TO BE WRITTEN BY ME: one decision (a scoping call, an ADR, a stack choice, a week spent on the wrong thing): what I knew then, what I know now, what I would do instead. ]`
+The Week 7 scope defense (`docs/scope-defense-memo.md`, 2026-10-07): I raised the committed hours from the default 87 to 150 instead of cutting a feature. What I knew then: the plan was 70.8 h over and the Scope Sizer said 124 h. What I know now: the product shipped is the smaller decision-support core, the team-size harness and the report generator were never built, and the hours went into hardening and documentation. What I would do instead: cut the harness and the generator at Week 7 and spend those hours on verifying the two GPU Musts and a real notification channel.
 
 ## 5. The same 240 hours, spent better
 
 | Take hours from | Hours | Give them to | Why |
 |---|---:|---|---|
-| `[ TO BE WRITTEN BY ME ]` | | | |
-| `[ TO BE WRITTEN BY ME ]` | | | |
+| Presentation tooling in Week 15 (the rehearsal dashboard, deck builder and recordings; 43 h in `docs/hours-log.csv`, 2026-11-30 to 2026-12-07) | 15 | Verifying FR-INFER-02 and NFR-PERF-01 (4 to 8 h, `docs/presentation/not-done.md`) and a real notification channel for DEF-017 (8 to 16 h) | Two Musts are unverified and nothing is sent to a responder, while the presentation was already adequate |
 
 Every row must cite something in this repository (an hours-log row, a requirement ID, a defect number).
 
@@ -68,12 +67,12 @@ Facts from `docs/test-results.md`, `docs/defect-log.md`, `docs/presentation/not-
 
 ## 7. What the process taught me
 
-`[ TO BE WRITTEN BY ME: three to five sentences about the process (requirements, estimation, review, testing, documentation, handoff), not about the framework. ]`
+Acceptance criteria drove everything: while they were missing (CR-003) I could not test, and once written the tests found real defects (DEF-009 to DEF-015). Estimating: an estimate copied from the actual teaches nothing, and mine were real only for part of the project. Review: independent reviews and security audits found defects my own tests missed (DEF-021 to DEF-045). Documentation: writing the runbook and handoff exposed faults tests had not (DEF-043, DEF-044). Handoff: a document is not evidence until it has been run on another machine.
 
 ## 8. What I would tell the version of me in Week 1
 
-`[ TO BE WRITTEN BY ME: one paragraph, written to be read by a stranger. ]`
+Record a real estimate before every task and keep it apart from the actual, from the first day. Fill in the charter in Week 1 even if it feels like paperwork, because I never did and the scope drifted. Cut scope in Week 7 instead of raising the hours. And have a second person run the README long before Week 14.
 
 ---
 
-*Signed:* `[ TO BE SIGNED BY ME ]`, `[ date ]`
+*Signed:* Ben Wrenn, 2026-12-10
