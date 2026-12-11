@@ -47,4 +47,4 @@ Without it each agent decides from its own picture and two agents can propose th
 - [x] Traceability matrix: FR-RES-03 criteria 1 to 3 now have tests
 - [x] Plan and hours re-baselined: not needed
 - [x] Row added to `CHANGELOG.md`
-- [ ] New baseline tag: Ben to decide
+- [x] New baseline tag: none. No separate baseline tag was cut for this change; the baseline of 2026-10-18 (`docs/baseline.md`) stands and the release tag records the cumulative state (disposition by the author, 2026-12-10).

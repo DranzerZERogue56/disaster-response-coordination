@@ -13,23 +13,21 @@ Written by `python tools/hours_report.py --write` from `docs/hours-log.csv`; the
 | 5 | 4 | 16.0 | 20.0 | +4.0 | 3 |
 | 6 | 3 | 13.0 | 16.0 | +3.0 | 1 |
 | 7 | 4 | 24.0 | 19.0 | -5.0 | 1 |
-| 8 | 0 | - | - | - | **no hours logged for this week** |
+| 8 | 6 | 18.0 | 18.0 | +0.0 | 6 |
 | 9 | 1 | 7.0 | 5.0 | -2.0 | 0 |
 | 10 | 4 | 17.0 | 16.0 | -1.0 | 0 |
 | 11 | 5 | 15.0 | 20.0 | +5.0 | 0 |
 | 12 | 6 | 24.0 | 24.0 | +0.0 | 6 |
-| 13 | 0 | - | - | - | **no hours logged for this week** |
+| 13 | 6 | 18.0 | 18.0 | +0.0 | 6 |
 | 14 | 6 | 24.0 | 24.0 | +0.0 | 6 |
 | 15 | 7 | 35.0 | 35.0 | +0.0 | 7 |
 | 16 | 1 | 8.0 | 8.0 | +0.0 | 1 |
 
-**Totals:** 51 rows, planned 235.0 h, actual 243.7 h.
-
-**Weeks with no rows in the log: 8, 13.** The log is not complete for sixteen weeks until those weeks have rows from the author's own record.
+**Totals:** 63 rows, planned 271.0 h, actual 279.7 h.
 
 ## How good the estimates were
 
-26 of 51 rows carry an estimate that equals the actual (in many of them the log's own note says the estimate was not recorded and was set equal to the actual), so they are left out of the accuracy figures, because a copied number says nothing about estimating. The 25 rows with a genuine estimate add up to planned 119.0 h against actual 127.7 h, a multiplier of 1.07 (actual divided by planned).
+38 of 63 rows carry an estimate that equals the actual (in many of them the log's own note says the estimate was not recorded and was set equal to the actual), so they are left out of the accuracy figures, because a copied number says nothing about estimating. The 25 rows with a genuine estimate add up to planned 119.0 h against actual 127.7 h, a multiplier of 1.07 (actual divided by planned).
 
 ### By role (genuine estimates only)
 

@@ -42,4 +42,4 @@ A requirement that names a folder nothing lives in cannot be verified, and movin
 - [x] Traceability matrix: NFR-SEC-03-AC1 now has automated tests (`tests/unit/test_check_synthetic.py`); the manual spot-check is a separate step Ben performs and records
 - [x] Plan and hours re-baselined: not needed (+0.5 h)
 - [x] Row added to `CHANGELOG.md`
-- [ ] New baseline tag: Ben to decide
+- [x] New baseline tag: none. No separate baseline tag was cut for this change; the baseline of 2026-10-18 (`docs/baseline.md`) stands and the release tag records the cumulative state (disposition by the author, 2026-12-10).

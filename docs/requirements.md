@@ -308,8 +308,7 @@ of detail that belongs in the technical specification (Week 6).
 **Rationale:** saves me a debugging headache later and its an easy one to write
 **Scope decision:** Deferred in Milestone 7's scope decision (`docs/plan.md` §7, 2026-10-10) to close a 14.1h capacity gap — T-2.1b recovers 1.17h. A failed model load still surfaces an error via FR-DEGRADE-02's fallback chain in the meantime, just not a clean preflight message. Revisit at the Week 8 design review. Status: Deferred 2026-10-10 (Milestone 7 scope decision); retroactive record CR-012 (draft, facts only, Ben to confirm); backlog B-02.
 **Acceptance criteria:**
-- `[ TODO — Given..., when..., then... ]`
-- `[ TODO — Given <failure case>..., when..., then... ]`
+- Deferred: no acceptance criteria were written and this requirement is not built (CR-012, `docs/change-requests/CR-012-record-of-milestone-7-deferrals.md`).
 
 **Source:** local ai server spec
 
@@ -319,8 +318,7 @@ of detail that belongs in the technical specification (Week 6).
 **Requirement:** The system shall record which model and version an agent used to generate a given proposal, every time a proposal is generated, stored alongside the decision in the audit log.
 **Rationale:** ties into FR-AUDIT-01, if a model gets swapped later I need to know which version made which call
 **Acceptance criteria:**
-- `[ TODO — Given..., when..., then... ]`
-- `[ TODO — Given <failure case>..., when..., then... ]`
+- Deferred: no acceptance criteria were written and this requirement is not built (CR-012, `docs/change-requests/CR-012-record-of-milestone-7-deferrals.md`).
 
 **Source:** derived from the audit and explainability need
 
@@ -344,8 +342,7 @@ of detail that belongs in the technical specification (Week 6).
 **Requirement:** The system shall record whether a notified responder has acknowledged the alert, for every alert sent, and if no ack comes back within [X] minutes it should flag that to the dispatcher.
 **Rationale:** an alert that went out and got ignored is functionally the same as no alert, and dispatch should know that
 **Acceptance criteria:**
-- `[ TODO — Given..., when..., then... ]`
-- `[ TODO — Given <failure case>..., when..., then... ]`
+- Deferred: no acceptance criteria were written and this requirement is not built (CR-012, `docs/change-requests/CR-012-record-of-milestone-7-deferrals.md`).
 
 **Source:** gap I noticed comparing to how alerting usually works in these systems
 
@@ -358,8 +355,7 @@ of detail that belongs in the technical specification (Week 6).
 **Rationale:** more of a UI nicety than core to the reasoning claim, so it can slip first if time gets tight
 **Scope decision:** Deferred in Milestone 7's scope decision (`docs/plan.md` §7, 2026-10-10) to close a 14.1h capacity gap — T-10.2 and its cascaded demo-clip task T-12.4 together recover 4.17h. The author's own rationale above already flagged this as the first thing to slip; Milestone 7 is where that flag was acted on. Revisit at the Week 8 design review. Status: Deferred 2026-10-10 (Milestone 7 scope decision); retroactive record CR-012 (draft, facts only, Ben to confirm); backlog B-03.
 **Acceptance criteria:**
-- `[ TODO — Given..., when..., then... ]`
-- `[ TODO — Given <failure case>..., when..., then... ]`
+- Deferred: no acceptance criteria were written and this requirement is not built (CR-012, `docs/change-requests/CR-012-record-of-milestone-7-deferrals.md`).
 
 **Source:** proposal, situational awareness
 
@@ -369,8 +365,7 @@ of detail that belongs in the technical specification (Week 6).
 **Requirement:** The system shall display the current location of assigned units, on the same dashboard, if location data is even available from the unit (might not be in scope depending on what data I actually have access to).
 **Rationale:** not sure this is realistic for a solo 240 hour build unless I fake the location feed, flagging it low priority on purpose
 **Acceptance criteria:**
-- `[ TODO — Given..., when..., then... ]`
-- `[ TODO — Given <failure case>..., when..., then... ]`
+- Deferred: no acceptance criteria were written and this requirement is not built (CR-012, `docs/change-requests/CR-012-record-of-milestone-7-deferrals.md`).
 
 **Source:** nice to have, not core to the pitch
 
@@ -541,8 +536,8 @@ Every data element the system touches. All stored data lives in a SQLite databas
 
 | Date | Version | Change | Reason |
 |---|---|---|---|
-| `[ TODO — YYYY-MM-DD ]` | 1.0 | Initial specification | Milestone 3 |
-| `[ TODO — YYYY-MM-DD ]` | 1.1 | Non-functional requirements, constraints, assumptions, dependencies, and obligations added | Milestone 4 |
+| 2026-09-13 | 1.0 | Initial specification | Milestone 3 |
+| 2026-09-17 | 1.1 | Non-functional requirements, constraints, assumptions, dependencies, and obligations added | Milestone 4 |
 | 2026-09-30 | 1.2 | DEP-02 and the two model-candidate obligation rows updated from the placeholder Phi-3.5-mini/Qwen2.5-7B pair to the actual Milestone 5 decision (`llama3.2:3b`, ADR 0001) | Milestone 6 prep — keep requirements consistent with the resolved tech evaluation |
 | 2026-10-10 | 1.3 | FR-INTAKE-03, FR-INFER-03, and FR-MAP-01 moved from Should to Won't (this release), each with a scope-decision note | Milestone 7 scope decision (`docs/plan.md` §7) — closed a 14.1h capacity-over-budget gap by deferring 3 Should-priority requirements instead of further inflating the capacity commitment |
 

@@ -46,4 +46,4 @@ Silently overwriting one agent's picture with another's loses evidence, and an o
 - [x] Traceability matrix: FR-COORD-02 criteria now have tests
 - [x] Plan and hours re-baselined: not needed
 - [x] Row added to `CHANGELOG.md`
-- [ ] New baseline tag: Ben to decide
+- [x] New baseline tag: none. No separate baseline tag was cut for this change; the baseline of 2026-10-18 (`docs/baseline.md`) stands and the release tag records the cumulative state (disposition by the author, 2026-12-10).
